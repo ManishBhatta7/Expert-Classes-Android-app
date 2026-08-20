@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    TV flavor manifest — merged on top of app/src/main/AndroidManifest.xml.
+    Adds LEANBACK launcher so the TV home screen can find this app,
+    and declares that a physical touchscreen is NOT required.
+-->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
+
+    <!-- Required for Android TV launcher discovery -->
+    <uses-feature
+        android:name="android.software.leanback"
+        android:required="false" />
+
+    <!-- Declare that touch is not required (critical for TV certification) -->
+    <uses-feature
+        android:name="android.hardware.touchscreen"
+        android:required="false" />
+
+    <application>
+        <!--
+            TvMainActivity is the TV entry point.
+            It uses LEANBACK_LAUNCHER so it appears in the Android TV home screen.
+            The mobile MainActivity (from main manifest) keeps LAUNCHER for phones.
+        -->
+        <activity
+            android:name=".TvMainActivity"
+            android:exported="true"
+            android:label="@string/app_name"
+            android:theme="@style/Theme.ExpertClasses"
+            android:configChanges="keyboard|keyboardHidden|navigation|screenSize|screenLayout"
+            tools:node="merge">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LEANBACK_LAUNCHER" />
+            </intent-filter>
+        </activity>
+    </application>
+</manifest>

@@ -1,0 +1,3008 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Practice Paper Generator - Expert Classes Rourkela</title>
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- KaTeX for LaTeX rendering -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.10/dist/katex.min.css">
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.10/dist/katex.min.js"></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.10/dist/contrib/auto-render.min.js"
+        onload="initKaTeXAutoRender()"></script>
+    <!-- Core Admin CSS -->
+    <link rel="stylesheet" href="style.css">
+    <style>
+        /* StudyRays.cc Dark Accent & Mobile First Design System */
+        :root {
+            --sr-bg: #0B0F19;
+            --sr-surface: #111827;
+            --sr-surface-light: #1F2937;
+            --sr-border: #1F2937;
+            --sr-border-light: #374151;
+            --sr-primary: #1A3C6E;
+            --sr-secondary: #F58220;
+            --sr-secondary-hover: #E06C0C;
+            --sr-text: #E2E8F0;
+            --sr-muted: #9CA3AF;
+        }
+
+        body {
+            background-color: var(--sr-bg);
+            color: var(--sr-text);
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            margin: 0;
+            transition: background-color 0.2s, color 0.2s;
+        }
+
+        /* Universal Form Control Styling for Dark & Light Theme */
+        .form-control, input, select, textarea {
+            background-color: var(--sr-surface-light) !important;
+            color: var(--sr-text) !important;
+            border: 1px solid var(--sr-border-light) !important;
+            border-radius: var(--radius-md);
+            padding: 8px 12px;
+            font-family: inherit;
+            font-size: 0.85rem;
+            outline: none;
+            box-shadow: none !important;
+            transition: border-color 0.2s, background-color 0.2s;
+        }
+
+        .form-control:focus, input:focus, select:focus, textarea:focus {
+            border-color: var(--sr-secondary) !important;
+            box-shadow: 0 0 0 2px rgba(245, 130, 32, 0.25) !important;
+        }
+
+        select option {
+            background-color: var(--sr-surface) !important;
+            color: var(--sr-text) !important;
+        }
+
+        /* Light Theme Overrides */
+        body.light-theme {
+            --sr-bg: #F8FAFC;
+            --sr-surface: #FFFFFF;
+            --sr-surface-light: #F1F5F9;
+            --sr-border: #E2E8F0;
+            --sr-border-light: #CBD5E1;
+            --sr-text: #0F172A;
+            --sr-muted: #64748B;
+        }
+
+        body.light-theme .generator-brand h2,
+        body.light-theme h2, body.light-theme h3, body.light-theme h4 {
+            color: #0F172A !important;
+        }
+
+        body.light-theme .q-card,
+        body.light-theme .subject-card,
+        body.light-theme .chapter-row,
+        body.light-theme .modal-content,
+        body.light-theme .cart-sidebar,
+        body.light-theme .mobile-cart-content {
+            background-color: #FFFFFF !important;
+            border-color: #E2E8F0 !important;
+            color: #0F172A !important;
+        }
+
+        body.light-theme .q-text {
+            color: #1E293B !important;
+        }
+
+        body.light-theme .q-options {
+            background-color: #F8FAFC !important;
+            color: #475569 !important;
+        }
+
+        body.light-theme select option {
+            background-color: #FFFFFF !important;
+            color: #0F172A !important;
+        }
+
+        /* Responsive Header */
+        .generator-header {
+            background-color: var(--sr-surface);
+            padding: 12px 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid var(--sr-border);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .generator-brand {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .generator-brand i {
+            font-size: 1.6rem;
+            color: var(--sr-secondary);
+        }
+
+        .generator-brand h2 {
+            font-size: 1.15rem;
+            font-weight: 700;
+            color: white;
+            margin: 0;
+            line-height: 1.2;
+        }
+
+        .generator-brand p {
+            font-size: 0.75rem;
+            color: var(--sr-muted);
+            margin: 0;
+        }
+
+        .header-actions {
+            display: flex;
+            gap: 8px;
+            align-items: center;
+        }
+
+        /* Step Progress Bar - Mobile Responsive Stepper */
+        .step-progress-bar {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background-color: var(--sr-surface);
+            padding: 10px 16px;
+            border-bottom: 1px solid var(--sr-border);
+            gap: 24px;
+            overflow-x: auto;
+            white-space: nowrap;
+        }
+
+        .step-node {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 0.8rem;
+            color: #4B5563;
+            font-weight: 600;
+            cursor: pointer;
+            user-select: none;
+            transition: color 0.2s;
+        }
+
+        .step-node.active {
+            color: var(--sr-secondary);
+        }
+
+        .step-node.completed {
+            color: #10B981;
+        }
+
+        .step-node-number {
+            width: 22px;
+            height: 22px;
+            border-radius: 50%;
+            border: 2px solid currentColor;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.7rem;
+            font-weight: 700;
+            flex-shrink: 0;
+        }
+
+        .step-divider {
+            height: 2px;
+            width: 24px;
+            background-color: #1F2937;
+            flex-shrink: 0;
+        }
+
+        /* Main Wizard Containers */
+        .wizard-container {
+            flex: 1;
+            padding: 20px;
+            max-width: 1200px;
+            margin: 0 auto;
+            width: 100%;
+            display: none;
+            box-sizing: border-box;
+        }
+
+        .wizard-container.active {
+            display: block;
+        }
+
+        /* Step 1: Subject Cards Grid */
+        .class-tabs {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 16px;
+            overflow-x: auto;
+            padding-bottom: 4px;
+        }
+
+        .class-tab-btn {
+            background-color: var(--sr-surface);
+            border: 1px solid var(--sr-border);
+            color: var(--sr-muted);
+            padding: 6px 14px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+            white-space: nowrap;
+        }
+
+        .class-tab-btn.active, .class-tab-btn:hover {
+            background-color: rgba(245, 130, 32, 0.15);
+            border-color: var(--sr-secondary);
+            color: var(--sr-secondary);
+        }
+
+        .subject-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 16px;
+            margin-top: 16px;
+        }
+
+        .subject-card {
+            background-color: var(--sr-surface);
+            border: 2px solid var(--sr-border);
+            border-radius: var(--radius-lg);
+            padding: 20px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            position: relative;
+        }
+
+        .subject-card:hover, .subject-card.selected {
+            border-color: var(--sr-secondary);
+            background-color: rgba(245, 130, 32, 0.06);
+            transform: translateY(-2px);
+        }
+
+        .subject-card .badge-kb {
+            position: absolute;
+            top: 12px;
+            right: 12px;
+            background-color: rgba(16, 185, 129, 0.15);
+            color: #10B981;
+            font-size: 0.65rem;
+            font-weight: 700;
+            padding: 2px 8px;
+            border-radius: 10px;
+            border: 1px solid rgba(16, 185, 129, 0.3);
+        }
+
+        .subject-card i {
+            font-size: 2.2rem;
+            color: var(--sr-secondary);
+            margin-bottom: 12px;
+        }
+
+        .subject-card h3 {
+            font-size: 1.05rem;
+            color: white;
+            margin-bottom: 6px;
+        }
+
+        .subject-card p {
+            font-size: 0.8rem;
+            color: var(--sr-muted);
+            margin-bottom: 4px;
+        }
+
+        /* Step 2: Chapter Checklist */
+        .chapters-search-bar {
+            display: flex;
+            gap: 10px;
+            margin: 14px 0;
+            flex-wrap: wrap;
+        }
+
+        .chapters-list-container {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            margin-top: 14px;
+            max-height: 420px;
+            overflow-y: auto;
+            padding-right: 4px;
+        }
+
+        .chapter-row {
+            background-color: var(--sr-surface);
+            border: 1px solid var(--sr-border);
+            border-radius: var(--radius-md);
+            padding: 12px 16px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .chapter-row:hover {
+            border-color: var(--sr-border-light);
+            background-color: var(--sr-surface-light);
+        }
+
+        .chapter-row input[type="checkbox"] {
+            width: 18px;
+            height: 18px;
+            accent-color: var(--sr-secondary);
+            cursor: pointer;
+        }
+
+        .chapter-details {
+            flex: 1;
+        }
+
+        .chapter-details h4 {
+            font-size: 0.9rem;
+            color: white;
+            margin: 0 0 2px 0;
+        }
+
+        .chapter-details p {
+            font-size: 0.75rem;
+            color: var(--sr-muted);
+            margin: 0;
+        }
+
+        /* Step 3: Question Workbench Layout */
+        .workbench-nav-tabs {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 16px;
+            border-bottom: 1px solid var(--sr-border);
+            padding-bottom: 8px;
+            overflow-x: auto;
+        }
+
+        .workbench-tab {
+            background: none;
+            border: none;
+            color: var(--sr-muted);
+            font-size: 0.85rem;
+            font-weight: 600;
+            padding: 8px 14px;
+            border-radius: var(--radius-md);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            white-space: nowrap;
+            transition: all 0.2s;
+        }
+
+        .workbench-tab.active {
+            background-color: rgba(245, 130, 32, 0.15);
+            color: var(--sr-secondary);
+        }
+
+        .cart-workspace-grid {
+            display: grid;
+            grid-template-columns: 1fr 360px;
+            gap: 16px;
+            height: calc(100vh - 210px);
+            min-height: 500px;
+        }
+
+        .questions-browser {
+            overflow-y: auto;
+            padding-right: 6px;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .cart-sidebar {
+            background-color: var(--sr-surface);
+            border-radius: var(--radius-lg);
+            border: 1px solid var(--sr-border);
+            padding: 16px;
+            display: flex;
+            flex-direction: column;
+            height: 100%;
+            box-sizing: border-box;
+        }
+
+        /* Question Cards */
+        .q-card {
+            background-color: var(--sr-surface);
+            border: 1px solid var(--sr-border);
+            border-radius: var(--radius-md);
+            padding: 16px;
+            transition: border-color 0.2s;
+        }
+
+        .q-card:hover {
+            border-color: rgba(245, 130, 32, 0.4);
+        }
+
+        .q-badges {
+            display: flex;
+            gap: 6px;
+            margin-bottom: 10px;
+            flex-wrap: wrap;
+        }
+
+        .badge-item {
+            font-size: 0.7rem;
+            font-weight: 600;
+            padding: 3px 8px;
+            border-radius: 12px;
+        }
+
+        .badge-chapter { background-color: rgba(245, 130, 32, 0.15); color: #FF9E44; }
+        .badge-topic { background-color: rgba(46, 123, 191, 0.15); color: #5A9FD4; }
+        .badge-difficulty { background-color: rgba(16, 185, 129, 0.15); color: #10B981; }
+        .badge-source { background-color: rgba(139, 92, 246, 0.15); color: #A78BFA; }
+
+        .q-text {
+            font-size: 0.9rem;
+            line-height: 1.6;
+            margin-bottom: 12px;
+            white-space: pre-wrap;
+            color: #F1F5F9;
+        }
+
+        .q-text code, .q-text pre {
+            background-color: #050811;
+            color: #38BDF8;
+            padding: 4px 8px;
+            border-radius: 4px;
+            font-family: 'Consolas', 'Courier New', monospace;
+            font-size: 0.85rem;
+            display: block;
+            margin: 8px 0;
+            overflow-x: auto;
+            border: 1px solid #1E293B;
+        }
+
+        .q-options {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 8px;
+            margin-bottom: 12px;
+            font-size: 0.82rem;
+            color: #9CA3AF;
+            background-color: rgba(31, 41, 55, 0.5);
+            padding: 10px;
+            border-radius: 6px;
+        }
+
+        .q-solution {
+            background-color: rgba(16, 185, 129, 0.08);
+            border-left: 3px solid #10B981;
+            padding: 8px 12px;
+            font-size: 0.8rem;
+            color: #A7F3D0;
+            margin-top: 8px;
+            border-radius: 0 4px 4px 0;
+        }
+
+        .cart-list {
+            flex: 1;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            margin-bottom: 12px;
+            padding-right: 4px;
+        }
+
+        .cart-item {
+            background-color: var(--sr-surface-light);
+            border: 1px solid var(--sr-border-light);
+            border-radius: var(--radius-md);
+            padding: 8px 10px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 0.8rem;
+        }
+
+        .cart-item-title {
+            flex: 1;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            color: #E2E8F0;
+        }
+
+        .cart-item-arrows {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .cart-arrow-btn {
+            background: none;
+            border: none;
+            color: var(--sr-muted);
+            cursor: pointer;
+            font-size: 0.7rem;
+            padding: 1px;
+        }
+
+        .cart-summary {
+            background-color: var(--sr-surface-light);
+            border-radius: var(--radius-md);
+            padding: 12px;
+            font-size: 0.85rem;
+            margin-bottom: 12px;
+            border: 1px solid var(--sr-border-light);
+        }
+
+        .summary-row {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 6px;
+        }
+
+        /* Mobile Cart Bottom Bar & Drawer */
+        .mobile-cart-bar {
+            display: none;
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background-color: var(--sr-surface);
+            border-top: 2px solid var(--sr-secondary);
+            padding: 12px 16px;
+            z-index: 90;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 -4px 12px rgba(0,0,0,0.5);
+        }
+
+        .mobile-cart-drawer {
+            display: none;
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            top: 0;
+            background-color: rgba(0, 0, 0, 0.75);
+            z-index: 200;
+            align-items: flex-end;
+            backdrop-filter: blur(4px);
+        }
+
+        .mobile-cart-drawer.active {
+            display: flex;
+        }
+
+        .mobile-cart-content {
+            background-color: var(--sr-surface);
+            border-radius: 20px 20px 0 0;
+            width: 100%;
+            max-height: 85vh;
+            display: flex;
+            flex-direction: column;
+            padding: 20px;
+            box-sizing: border-box;
+            border-top: 2px solid var(--sr-secondary);
+        }
+
+        /* Footer Navigation Buttons */
+        .wizard-footer {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 16px;
+            border-top: 1px solid var(--sr-border);
+            padding-top: 14px;
+        }
+
+        /* Modals */
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: rgba(0, 0, 0, 0.8);
+            z-index: 300;
+            align-items: center;
+            justify-content: center;
+            padding: 16px;
+        }
+
+        .modal-overlay.active {
+            display: flex;
+        }
+
+        .modal-content {
+            background-color: var(--sr-surface);
+            border: 1px solid var(--sr-border);
+            border-radius: var(--radius-lg);
+            width: 100%;
+            max-width: 600px;
+            max-height: 90vh;
+            overflow-y: auto;
+            padding: 24px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.5);
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 16px;
+            border-bottom: 1px solid var(--sr-border);
+            padding-bottom: 12px;
+        }
+
+        .modal-header h3 {
+            font-size: 1.1rem;
+            color: white;
+            margin: 0;
+        }
+
+        .close-btn {
+            background: none;
+            border: none;
+            color: var(--sr-muted);
+            font-size: 1.4rem;
+            cursor: pointer;
+        }
+
+        /* Mobile Screen Media Queries */
+        @media (max-width: 768px) {
+            .generator-header {
+                padding: 10px 14px;
+                flex-wrap: wrap;
+                gap: 8px;
+            }
+            .generator-brand h2 {
+                font-size: 1rem;
+            }
+            .generator-brand p {
+                display: none;
+            }
+            .header-actions {
+                gap: 4px;
+            }
+            .header-actions .btn {
+                padding: 5px 8px;
+                font-size: 0.72rem;
+            }
+            .step-progress-bar {
+                padding: 8px 12px;
+                gap: 12px;
+            }
+            .step-node span {
+                font-size: 0.75rem;
+            }
+            .wizard-container {
+                padding: 12px;
+                padding-bottom: 90px;
+            }
+            .cart-workspace-grid {
+                grid-template-columns: 1fr;
+                height: auto;
+            }
+            .cart-sidebar {
+                display: none; /* Use mobile bottom bar & drawer on phones */
+            }
+            .mobile-cart-bar {
+                display: none; /* Shown dynamically on Step 3 on mobile */
+            }
+            .questions-browser {
+                padding-bottom: 80px; /* space for bottom cart bar */
+            }
+            .q-options {
+                grid-template-columns: 1fr;
+            }
+            .subject-grid {
+                grid-template-columns: 1fr;
+            }
+            .img-attach-panel div[style*="grid-template-columns"] {
+                grid-template-columns: 1fr !important;
+            }
+            .modal-content {
+                padding: 16px;
+                max-height: 88vh;
+            }
+        }
+
+        /* KaTeX math display fixes */
+        .katex-display {
+            overflow-x: auto;
+            overflow-y: hidden;
+            margin: 6px 0;
+        }
+        .katex { font-size: 1em; }
+
+        /* Question image styles */
+        .q-image-wrap {
+            margin: 10px 0;
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+        .q-image-wrap img {
+            max-width: 100%;
+            max-height: 300px;
+            border-radius: 6px;
+            border: 1px solid var(--sr-border-light);
+            object-fit: contain;
+            background: #fff;
+        }
+        .q-image-caption {
+            font-size: 0.72rem;
+            color: var(--sr-muted);
+            text-align: center;
+        }
+
+        /* Image attachment UI */
+        .img-attach-panel {
+            border: 2px dashed var(--sr-border-light);
+            border-radius: var(--radius-md);
+            padding: 16px;
+            background: rgba(31, 41, 55, 0.4);
+            transition: border-color 0.2s, background 0.2s;
+        }
+        .img-attach-panel.has-image {
+            border-color: var(--sr-secondary);
+            background: rgba(245, 130, 32, 0.06);
+        }
+        .img-attach-panel.drag-over {
+            border-color: #38BDF8;
+            background: rgba(56, 189, 248, 0.08);
+        }
+        .img-upload-btn {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            background: rgba(245, 130, 32, 0.12);
+            border: 1px solid rgba(245, 130, 32, 0.3);
+            color: var(--sr-secondary);
+            border-radius: var(--radius-md);
+            padding: 10px 18px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            cursor: pointer;
+            width: 100%;
+            transition: all 0.2s;
+        }
+        .img-upload-btn:hover {
+            background: rgba(245, 130, 32, 0.2);
+        }
+        .img-preview-area {
+            display: none;
+            margin-top: 12px;
+            position: relative;
+        }
+        .img-preview-area img {
+            max-width: 100%;
+            max-height: 220px;
+            border-radius: 6px;
+            object-fit: contain;
+            border: 1px solid var(--sr-border-light);
+            background: #fff;
+            display: block;
+            margin: 0 auto;
+        }
+        .img-clear-btn {
+            position: absolute;
+            top: 6px;
+            right: 6px;
+            background: rgba(239,68,68,0.85);
+            border: none;
+            color: white;
+            border-radius: 50%;
+            width: 24px;
+            height: 24px;
+            font-size: 0.8rem;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: background 0.2s;
+        }
+        .img-clear-btn:hover { background: #DC2626; }
+        .img-divider {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin: 12px 0;
+            color: var(--sr-muted);
+            font-size: 0.75rem;
+        }
+        .img-divider::before, .img-divider::after {
+            content: '';
+            flex: 1;
+            height: 1px;
+            background: var(--sr-border-light);
+        }
+
+        /* Print CSS Generator Output (Student Exam & Teacher Answer Key) */
+        @media print {
+            body, html {
+                background-color: #ffffff !important;
+                color: #000000 !important;
+                font-family: 'Times New Roman', Times, serif;
+                font-size: 11pt;
+                margin: 0 !important;
+                padding: 0 !important;
+            }
+
+            .generator-header, .step-progress-bar, .wizard-container, .modal-overlay, .mobile-cart-bar {
+                display: none !important;
+            }
+
+            #printPaperContainer {
+                display: block !important;
+                padding: 20px 40px !important;
+                background-color: #ffffff !important;
+                color: #000000 !important;
+            }
+
+            .print-page {
+                page-break-after: always;
+                background-color: #ffffff !important;
+                color: #000000 !important;
+            }
+
+            .print-header {
+                text-align: center;
+                border-bottom: 2px solid black;
+                padding-bottom: 8px;
+                margin-bottom: 16px;
+            }
+
+            .print-header h1 {
+                font-size: 18pt;
+                margin: 0;
+                font-weight: bold;
+                letter-spacing: 0.5px;
+            }
+
+            .print-header h2 {
+                font-size: 13pt;
+                margin: 4px 0;
+                font-weight: bold;
+            }
+
+            .print-meta-grid {
+                display: grid;
+                grid-template-columns: 1fr 1fr;
+                margin-top: 10px;
+                font-size: 10pt;
+                border-top: 1px solid black;
+                padding-top: 6px;
+            }
+
+            .print-instructions {
+                border: 1px solid #666;
+                padding: 6px 10px;
+                font-size: 9.5pt;
+                margin-bottom: 16px;
+                background-color: #FAFAFA;
+            }
+
+            .print-question-item {
+                margin-bottom: 16px;
+                page-break-inside: avoid;
+            }
+
+            .print-q-top {
+                display: flex;
+                justify-content: space-between;
+                font-weight: bold;
+                font-size: 11pt;
+            }
+
+            .print-q-options {
+                display: grid;
+                grid-template-columns: 1fr 1fr;
+                margin-left: 20px;
+                margin-top: 4px;
+                font-size: 10.5pt;
+            }
+
+            .print-q-space {
+                height: 100px;
+                border: 1px dashed #BBB;
+                margin-top: 8px;
+            }
+
+            .print-watermark {
+                position: fixed;
+                top: 40%;
+                left: 15%;
+                width: 70%;
+                text-align: center;
+                font-size: 38pt;
+                color: rgba(0, 0, 0, 0.05);
+                transform: rotate(-30deg);
+                z-index: -1;
+                pointer-events: none;
+                font-weight: bold;
+            }
+
+            .answer-key-section {
+                border-top: 3px double black;
+                padding-top: 16px;
+                margin-top: 30px;
+            }
+        }
+
+        #printPaperContainer {
+            display: none;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Header -->
+    <header class="generator-header">
+        <div class="generator-brand">
+            <i class="fa-solid fa-wand-magic-sparkles"></i>
+            <div>
+                <h2>Practice Paper Generator</h2>
+                <p>Examin8 Engine + Knowledgeboat Question Importer</p>
+            </div>
+        </div>
+        <div class="header-actions">
+            <button onclick="toggleTheme()" id="themeToggleBtn" class="btn btn-outline" style="font-size: 0.8rem; padding: 6px 10px; border-color:#374151; color: white;">
+                <i class="fa-solid fa-moon"></i> Dark
+            </button>
+            <button onclick="openKnowledgeboatLauncher()" class="btn btn-outline" style="font-size: 0.8rem; padding: 6px 10px; border-color:#374151; color: var(--sr-secondary);">
+                <i class="fa-solid fa-globe"></i> Knowledgeboat
+            </button>
+            <a href="index.html" class="btn btn-outline" style="font-size: 0.8rem; padding: 6px 10px; border-color:#374151; color: white;">
+                <i class="fa-solid fa-house"></i> Admin
+            </a>
+        </div>
+    </header>
+
+    <!-- Responsive Step Progress Bar -->
+    <div class="step-progress-bar">
+        <div class="step-node active" id="stepNode1" onclick="prevStep(1)">
+            <div class="step-node-number">1</div> <span>Select Subject</span>
+        </div>
+        <div class="step-divider"></div>
+        <div class="step-node" id="stepNode2" onclick="if(selectedSubject) nextStep(2)">
+            <div class="step-node-number">2</div> <span>Select Chapters</span>
+        </div>
+        <div class="step-divider"></div>
+        <div class="step-node" id="stepNode3">
+            <div class="step-node-number">3</div> <span>Question Cart</span>
+        </div>
+    </div>
+
+    <!-- STEP 1 CONTAINER: SUBJECT & BOARD SELECTION -->
+    <div class="wizard-container active" id="step1">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
+            <div>
+                <h2 style="color: white; margin: 0 0 4px 0;">Select Course & Subject Catalog</h2>
+                <p class="text-muted" style="margin:0; font-size:0.85rem;">Choose target textbook syllabus or board question bank.</p>
+            </div>
+        </div>
+
+        <div class="class-tabs" style="margin-top: 16px;">
+            <button class="class-tab-btn active" onclick="filterSubjectCatalog('all', this)">All Courses</button>
+            <button class="class-tab-btn" onclick="filterSubjectCatalog('icse10', this)">ICSE Class 10</button>
+            <button class="class-tab-btn" onclick="filterSubjectCatalog('icse9', this)">ICSE Class 9</button>
+            <button class="class-tab-btn" onclick="filterSubjectCatalog('cbse10', this)">CBSE / Board 10</button>
+        </div>
+
+        <div class="subject-grid" id="subjectGrid">
+            <!-- Cards populated dynamically -->
+        </div>
+
+        <div class="wizard-footer">
+            <div></div>
+            <button onclick="nextStep(2)" class="btn btn-primary" id="btnStep1Next" disabled>
+                Select a subject to proceed <i class="fa-solid fa-arrow-right"></i>
+            </button>
+        </div>
+    </div>
+
+    <!-- STEP 2 CONTAINER: CHAPTER & TOPIC SELECTOR -->
+    <div class="wizard-container" id="step2">
+        <h2 style="color: white; margin: 0 0 4px 0;">Select Chapters & Topics</h2>
+        <p class="text-muted" style="margin: 0; font-size: 0.85rem;">Pick which textbook chapters to draw questions from.</p>
+        
+        <div class="chapters-search-bar">
+            <input type="text" id="chapterSearchInput" class="form-control" placeholder="🔍 Search chapter by name..." onkeyup="filterChaptersList()" style="flex:1; background-color:var(--sr-surface); max-width:400px;">
+            <div style="display: flex; gap: 8px;">
+                <button onclick="toggleSelectAllChapters(true)" class="btn btn-outline" style="font-size: 0.8rem; border-color:#374151; color: white;">Select All</button>
+                <button onclick="toggleSelectAllChapters(false)" class="btn btn-outline" style="font-size: 0.8rem; border-color:#374151; color: white;">Deselect All</button>
+            </div>
+        </div>
+
+        <div class="chapters-list-container" id="chaptersList">
+            <!-- Populated dynamically -->
+        </div>
+
+        <div class="wizard-footer">
+            <button onclick="prevStep(1)" class="btn btn-outline" style="border-color:#374151; color: white;"><i class="fa-solid fa-arrow-left"></i> Book Selection</button>
+            <button onclick="nextStep(3)" class="btn btn-primary">Go to Question Cart <i class="fa-solid fa-arrow-right"></i></button>
+        </div>
+    </div>
+
+    <!-- STEP 3 CONTAINER: EXAMIN8 QUESTION WORKBENCH & CART -->
+    <div class="wizard-container" id="step3">
+        <!-- Workbench Sub-Tabs -->
+        <div class="workbench-nav-tabs">
+            <button class="workbench-tab active" onclick="switchWorkbenchMode('manual', this)">
+                <i class="fa-solid fa-list-check"></i> Manual Question Picker
+            </button>
+            <button class="workbench-tab" onclick="switchWorkbenchMode('auto', this)">
+                <i class="fa-solid fa-bolt" style="color:var(--sr-secondary);"></i> Auto-Generate Test (Examin8)
+            </button>
+            <button class="workbench-tab" onclick="switchWorkbenchMode('custom', this)">
+                <i class="fa-solid fa-plus-circle"></i> Add Custom Question
+            </button>
+            <button class="workbench-tab" onclick="switchWorkbenchMode('kb_import', this)">
+                <i class="fa-solid fa-cloud-arrow-down" style="color:#10B981;"></i> Knowledgeboat Importer
+            </button>
+        </div>
+
+        <!-- WORKBENCH MODE 1: MANUAL PICKER -->
+        <div id="modeManual" class="workbench-mode-panel">
+            <div class="cart-workspace-grid">
+                <!-- Left: Question catalog list -->
+                <div class="questions-browser">
+                    <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap:wrap; gap: 8px; margin-bottom: 6px;">
+                        <input type="text" id="qSearchInput" class="form-control" placeholder="Search questions by keyword..." onkeyup="renderQuestionsList()" style="padding: 6px 12px; font-size: 0.85rem; background-color:var(--sr-surface); width:200px;">
+                        <div style="display: flex; gap: 8px; align-items: center;">
+                            <select id="typeFilter" class="form-control" onchange="renderQuestionsList()" style="padding: 6px 8px; font-size: 0.8rem; background-color:var(--sr-surface);">
+                                <option value="all">All Types</option>
+                                <option value="mcq">MCQs Only</option>
+                                <option value="subjective">Subjective / Coding</option>
+                            </select>
+                            <select id="diffFilter" class="form-control" onchange="renderQuestionsList()" style="padding: 6px 8px; font-size: 0.8rem; background-color:var(--sr-surface);">
+                                <option value="all">All Difficulties</option>
+                                <option value="Easy">Easy</option>
+                                <option value="Medium">Medium</option>
+                                <option value="Hard">Hard</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div id="questionsGrid" style="display: flex; flex-direction: column; gap: 12px;">
+                        <!-- Question items -->
+                    </div>
+                </div>
+
+                <!-- Right: Cart Sidebar (Desktop) -->
+                <div class="cart-sidebar">
+                    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px; border-bottom:1px solid var(--sr-border); padding-bottom:8px;">
+                        <h4 style="margin:0; color:white; font-size:0.95rem;">
+                            <i class="fa-solid fa-cart-shopping" style="color: var(--sr-secondary);"></i> Examin8 Cart
+                        </h4>
+                        <button onclick="clearCart()" class="btn btn-outline" style="font-size:0.7rem; padding:2px 6px; border-color:#374151; color:var(--sr-muted);">Clear All</button>
+                    </div>
+                    <div id="cartList" class="cart-list">
+                        <!-- Added list items -->
+                    </div>
+                    <div class="cart-summary">
+                        <div class="summary-row">
+                            <span>Total Questions:</span>
+                            <span id="cartCount" style="font-weight:700; color:white;">0</span>
+                        </div>
+                        <div class="summary-row">
+                            <span>Total Marks:</span>
+                            <span id="cartMarks" style="font-weight: 700; color: var(--sr-secondary);">0 pt</span>
+                        </div>
+                    </div>
+                    
+                    <button onclick="openCheckoutModal()" class="btn btn-primary" style="width: 100%; justify-content: center; font-weight:700;">
+                        <i class="fa-solid fa-file-pdf"></i> Generate Paper & PDF
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- WORKBENCH MODE 2: EXAMIN8 AUTO GENERATOR -->
+        <div id="modeAuto" class="workbench-mode-panel" style="display: none;">
+            <div style="background-color: var(--sr-surface); border: 1px solid var(--sr-border); border-radius: var(--radius-lg); padding: 24px; max-width: 650px; margin: 20px auto;">
+                <h3 style="color: white; margin-top: 0;"><i class="fa-solid fa-bolt" style="color:var(--sr-secondary);"></i> Examin8 Quick Auto-Paper Generator</h3>
+                <p class="text-muted" style="font-size: 0.85rem;">Instantly pick a balanced mix of questions based on your custom weightage rule.</p>
+                
+                <div class="form-group" style="margin-top: 16px;">
+                    <label>Number of MCQs (1 Mark each)</label>
+                    <input type="number" id="autoMcqCount" class="form-control" value="5" min="0" max="30">
+                </div>
+                <div class="form-group">
+                    <label>Number of Short Answer / 2-Mark Questions</label>
+                    <input type="number" id="autoShortCount" class="form-control" value="3" min="0" max="20">
+                </div>
+                <div class="form-group">
+                    <label>Number of Long Answer / Programming / 4-Mark Questions</label>
+                    <input type="number" id="autoLongCount" class="form-control" value="2" min="0" max="10">
+                </div>
+
+                <button onclick="executeExamin8AutoPick()" class="btn btn-primary" style="width: 100%; justify-content: center; margin-top: 16px; font-weight:700;">
+                    <i class="fa-solid fa-wand-magic-sparkles"></i> Auto Pick Questions Now
+                </button>
+            </div>
+        </div>
+
+        <!-- WORKBENCH MODE 3: ADD CUSTOM QUESTION -->
+        <div id="modeCustom" class="workbench-mode-panel" style="display: none;">
+            <div style="background-color: var(--sr-surface); border: 1px solid var(--sr-border); border-radius: var(--radius-lg); padding: 24px; max-width: 700px; margin: 20px auto;">
+                <h3 style="color: white; margin-top: 0;"><i class="fa-solid fa-plus-circle"></i> Add Custom Teacher Question</h3>
+                <p class="text-muted" style="font-size: 0.85rem;">Add your own question directly into the current test paper cart. Use <code>$...$</code> for inline LaTeX and <code>$$...$$</code> for display math.</p>
+
+                <div class="form-group">
+                    <label>Question Type</label>
+                    <select id="customQType" class="form-control" onchange="toggleCustomOptionsUI()">
+                        <option value="subjective">Subjective / Short / Long Answer</option>
+                        <option value="mcq">Multiple Choice Question (MCQ)</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Question Text (Supports LaTeX <code>$...$</code>, code blocks <code>```java\n...```</code>)</label>
+                    <textarea id="customQText" class="form-control" rows="4" placeholder="Enter question statement here...&#10;LaTeX example: Find the value of $x$ when $2x + 3 = 7$"></textarea>
+                </div>
+
+                <!-- Image Attachment: Upload, Paste Screenshot, or URL -->
+                <div class="form-group">
+                    <label style="display:flex; justify-content:space-between; align-items:center;">
+                        <span><i class="fa-solid fa-image" style="color:var(--sr-secondary);"></i> Attach Diagram / Figure (Optional)</span>
+                        <span style="font-size:0.75rem; color:#38BDF8; font-weight:600;"><i class="fa-solid fa-paste"></i> Tip: Press Ctrl+V anywhere to paste screenshot!</span>
+                    </label>
+                    <div class="img-attach-panel" id="imgAttachPanel"
+                        ondragover="event.preventDefault(); this.classList.add('drag-over')"
+                        ondragleave="this.classList.remove('drag-over')"
+                        ondrop="handleImageDrop(event)">
+
+                        <!-- Action Row: Upload + Paste Clipboard -->
+                        <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
+                            <label class="img-upload-btn" for="customQImageFile">
+                                <i class="fa-solid fa-cloud-arrow-up"></i>
+                                Upload File
+                            </label>
+                            <button type="button" class="img-upload-btn" style="background:rgba(56,189,248,0.12); border-color:rgba(56,189,248,0.3); color:#38BDF8;" onclick="triggerClipboardPasteHint()">
+                                <i class="fa-solid fa-scissors"></i>
+                                Paste Screenshot (Ctrl+V)
+                            </button>
+                        </div>
+                        <input type="file" id="customQImageFile" accept="image/*"
+                            style="display:none" onchange="handleImageFile(this.files[0])">
+
+                        <!-- OR divider -->
+                        <div class="img-divider">or paste image address</div>
+
+                        <!-- URL fallback -->
+                        <input type="url" id="customQImageUrl" class="form-control"
+                            placeholder="https://example.com/diagram.png"
+                            oninput="previewCustomImageUrl()">
+
+                        <!-- Live preview -->
+                        <div class="img-preview-area" id="imgPreviewArea">
+                            <img id="customQImagePreview" alt="Attached image">
+                            <button type="button" class="img-clear-btn" onclick="clearAttachedImage()" title="Remove image">
+                                <i class="fa-solid fa-xmark"></i>
+                            </button>
+                        </div>
+                        <p style="font-size:0.72rem; color:var(--sr-muted); margin:8px 0 0 0; text-align:center;">
+                            Supports Snipping Tool (Win+Shift+S), Copy Image, Base64 &amp; Web URLs
+                        </p>
+                    </div>
+                </div>
+                
+                <div id="customMcqOptionsGroup" style="display: none;">
+                    <label>Options</label>
+                    <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-bottom:10px;">
+                        <input type="text" id="customOpt0" class="form-control" placeholder="Option A">
+                        <input type="text" id="customOpt1" class="form-control" placeholder="Option B">
+                        <input type="text" id="customOpt2" class="form-control" placeholder="Option C">
+                        <input type="text" id="customOpt3" class="form-control" placeholder="Option D">
+                    </div>
+                    <div class="form-group">
+                        <label>Correct Option Index</label>
+                        <select id="customCorrectOpt" class="form-control">
+                            <option value="0">Option A</option>
+                            <option value="1">Option B</option>
+                            <option value="2">Option C</option>
+                            <option value="3">Option D</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label>Solution / Teacher Explanation (Optional — LaTeX supported)</label>
+                    <textarea id="customQSolution" class="form-control" rows="2" placeholder="Step-by-step solution for answer key..."></textarea>
+                </div>
+
+                <div style="display:flex; gap:12px;">
+                    <div class="form-group" style="flex:1;">
+                        <label>Marks</label>
+                        <input type="number" id="customQMarks" class="form-control" value="2" min="1">
+                    </div>
+                    <div class="form-group" style="flex:1;">
+                        <label>Difficulty</label>
+                        <select id="customQDiff" class="form-control">
+                            <option value="Easy">Easy</option>
+                            <option value="Medium" selected>Medium</option>
+                            <option value="Hard">Hard</option>
+                        </select>
+                    </div>
+                </div>
+
+                <button onclick="saveCustomQuestionToCart()" class="btn btn-primary" style="width: 100%; justify-content: center; margin-top: 10px;">
+                    <i class="fa-solid fa-cart-plus"></i> Add Question to Paper
+                </button>
+            </div>
+        </div>
+
+        <!-- WORKBENCH MODE 4: KNOWLEDGEBOAT LIVE IMPORTER -->
+        <div id="modeKbImport" class="workbench-mode-panel" style="display: none;">
+            <div style="background-color: var(--sr-surface); border: 1px solid var(--sr-border); border-radius: var(--radius-lg); padding: 24px; max-width: 800px; margin: 20px auto;">
+                <div style="display:flex; align-items:center; gap:10px; margin-bottom:10px;">
+                    <i class="fa-solid fa-globe" style="font-size:1.8rem; color:#10B981;"></i>
+                    <div>
+                        <h3 style="color: white; margin: 0;">Knowledgeboat.com Question Importer</h3>
+                        <p class="text-muted" style="margin: 0; font-size: 0.8rem;">Paste a Knowledgeboat URL, article text, or use the <a href="kb-bookmarklet.html" target="_blank" style="color:#10B981; text-decoration:underline;">Bookmarklet</a> for one-click import.</p>
+                    </div>
+                </div>
+
+                <!-- 1-Click Preloaded Knowledgeboat Library -->
+                <div style="background:rgba(16,185,129,0.08); border:1px solid rgba(16,185,129,0.25); border-radius:var(--radius-md); padding:16px; margin-bottom:16px;">
+                    <label style="color:#10B981; font-weight:700; font-size:0.9rem; margin-bottom:8px; display:block;">
+                        <i class="fa-solid fa-bolt"></i> Instant 1-Click Knowledgeboat Chapter Library
+                    </label>
+                    <p style="font-size:0.78rem; color:var(--sr-muted); margin:0 0 10px 0;">
+                        No URL copying needed! Load complete ICSE textbook chapters (Selina &amp; ML Aggarwal) with KaTeX math &amp; diagrams instantly.
+                    </p>
+                    <div style="display:flex; gap:10px; flex-wrap:wrap;">
+                        <select id="kbPreloadedSelect" class="form-control" style="flex:1; min-width:240px;">
+                            <option value="math_similarity">📐 ICSE 10 Maths — Similarity &amp; Triangles (Selina &amp; ML Aggarwal)</option>
+                            <option value="math_gst">💰 ICSE 10 Maths — Goods &amp; Services Tax (GST)</option>
+                            <option value="math_inequations">📊 ICSE 10 Maths — Linear Inequations</option>
+                            <option value="math_quadratic">🧮 ICSE 10 Maths — Quadratic Equations &amp; Formulas</option>
+                            <option value="math_matrices">🔢 ICSE 10 Maths — Matrices</option>
+                            <option value="java_string">💻 ICSE 10 Java — String Handling &amp; Methods</option>
+                            <option value="java_loops">🔄 ICSE 10 Java — Iterative Constructs &amp; Tracing</option>
+                            <option value="physics_force">⚡ ICSE 10 Physics — Force, Work &amp; Energy</option>
+                        </select>
+                        <button onclick="loadPreloadedKbChapter()" class="btn btn-primary" style="background:#10B981; border-color:#10B981; font-weight:700;">
+                            <i class="fa-solid fa-download"></i> Load Chapter Questions
+                        </button>
+                    </div>
+                </div>
+
+                <div class="form-group" style="margin-top:16px;">
+                    <label>Or Paste Knowledgeboat URL / Custom Solutions Text</label>
+                    <textarea id="kbInputText" class="form-control" rows="4" placeholder="Paste a Knowledgeboat solutions URL (e.g. https://www.knowledgeboat.com/learn/.../solutions/...)&#10;&#10;Or paste the full article text copied from a chapter solutions page."></textarea>
+                </div>
+
+                <div style="display:flex; gap:12px; margin-top:12px; flex-wrap:wrap;">
+                    <button id="kbExtractBtn" onclick="parseKnowledgeboatImport()" class="btn btn-primary" style="flex:1; justify-content:center; min-width:200px;">
+                        <i class="fa-solid fa-wand-magic-sparkles"></i> Extract Questions
+                    </button>
+                    <button onclick="openKnowledgeboatLauncher()" class="btn btn-outline" style="border-color:#374151; color:#10B981;">
+                        <i class="fa-solid fa-arrow-up-right-from-square"></i> Browse Subjects
+                    </button>
+                    <a href="kb-bookmarklet.html" target="_blank" class="btn btn-outline" style="border-color:#374151; color:var(--sr-secondary); text-decoration:none;">
+                        <i class="fa-solid fa-bookmark"></i> Setup Bookmarklet
+                    </a>
+                </div>
+
+                <!-- Import Progress -->
+                <div id="kbImportProgress" style="margin-top:16px; display:none;">
+                    <div style="display:flex; align-items:center; gap:10px; padding:12px; background:rgba(56,189,248,0.08); border:1px solid rgba(56,189,248,0.2); border-radius:var(--radius-md);">
+                        <i class="fa-solid fa-spinner fa-spin" style="color:var(--sr-secondary);"></i>
+                        <span id="kbProgressText" style="font-size:0.85rem; color:var(--sr-secondary);">Fetching page...</span>
+                    </div>
+                </div>
+
+                <!-- Import Result -->
+                <div id="kbImportResult" style="margin-top:16px; display:none;"></div>
+
+                <!-- Extracted Questions Preview -->
+                <div id="kbPreviewSection" style="margin-top:16px; display:none;">
+                    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+                        <h4 style="color:white; margin:0; font-size:0.95rem;"><i class="fa-solid fa-list-check" style="color:#10B981;"></i> Extracted Questions</h4>
+                        <div style="display:flex; gap:8px;">
+                            <button onclick="kbSelectAll()" class="btn btn-outline" style="font-size:0.72rem; padding:4px 8px; border-color:#374151; color:var(--sr-muted);">
+                                <i class="fa-solid fa-check-double"></i> Select All
+                            </button>
+                            <button onclick="kbAddSelectedToCart()" class="btn btn-primary" style="font-size:0.72rem; padding:4px 10px;">
+                                <i class="fa-solid fa-cart-plus"></i> Add Selected to Cart
+                            </button>
+                        </div>
+                    </div>
+                    <div id="kbPreviewList" style="max-height:400px; overflow-y:auto; display:flex; flex-direction:column; gap:8px;"></div>
+                </div>
+            </div>
+        </div>
+
+        <div class="wizard-footer" style="margin-top: 12px;">
+            <button onclick="prevStep(2)" class="btn btn-outline" style="border-color:#374151; color: white;"><i class="fa-solid fa-arrow-left"></i> Edit Chapters</button>
+            <div></div>
+        </div>
+    </div>
+
+    <!-- Mobile Bottom Cart Bar (Visible on Mobile under 768px) -->
+    <div id="mobileCartBar" class="mobile-cart-bar">
+        <div>
+            <div style="font-size:0.75rem; color:var(--sr-muted);">Selected Items:</div>
+            <div style="font-weight:700; color:white; font-size:0.95rem;">
+                <span id="mobileCartCount">0</span> Questions (<span id="mobileCartMarks" style="color:var(--sr-secondary);">0 pt</span>)
+            </div>
+        </div>
+        <button onclick="toggleMobileCartDrawer(true)" class="btn btn-primary" style="padding:8px 16px; font-size:0.85rem; font-weight:700;">
+            <i class="fa-solid fa-cart-shopping"></i> Review Cart
+        </button>
+    </div>
+
+    <!-- Mobile Slide-Up Cart Drawer -->
+    <div id="mobileCartDrawer" class="mobile-cart-drawer" onclick="if(event.target === this) toggleMobileCartDrawer(false)">
+        <div class="mobile-cart-content">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px; border-bottom:1px solid var(--sr-border); padding-bottom:8px;">
+                <h3 style="margin:0; color:white; font-size:1.05rem;">
+                    <i class="fa-solid fa-cart-shopping" style="color: var(--sr-secondary);"></i> Examin8 Cart
+                </h3>
+                <button onclick="toggleMobileCartDrawer(false)" class="close-btn">&times;</button>
+            </div>
+            
+            <div id="mobileCartList" class="cart-list" style="max-height: 45vh;">
+                <!-- Populated dynamically -->
+            </div>
+
+            <div class="cart-summary" style="margin-top: 8px;">
+                <div class="summary-row">
+                    <span>Total Questions:</span>
+                    <span id="mobileCartDrawerCount" style="font-weight:700; color:white;">0</span>
+                </div>
+                <div class="summary-row">
+                    <span>Total Marks:</span>
+                    <span id="mobileCartDrawerMarks" style="font-weight: 700; color: var(--sr-secondary);">0 pt</span>
+                </div>
+            </div>
+
+            <button onclick="toggleMobileCartDrawer(false); openCheckoutModal();" class="btn btn-primary" style="width: 100%; justify-content: center; font-weight:700; padding:12px;">
+                <i class="fa-solid fa-file-pdf"></i> Generate Paper & PDF
+            </button>
+        </div>
+    </div>
+
+    <!-- EXAMIN8 PAPER CHECKOUT & CUSTOMIZATION MODAL -->
+    <div id="checkoutModal" class="modal-overlay">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3><i class="fa-solid fa-sliders" style="color:var(--sr-secondary);"></i> Examin8 Paper Customization</h3>
+                <button class="close-btn" onclick="closeModal('checkoutModal')">&times;</button>
+            </div>
+            <form id="checkoutForm">
+                <div class="form-group">
+                    <label>Test Title / Exam Name</label>
+                    <input type="text" id="checkoutTitle" class="form-control" placeholder="e.g. ICSE Class 10 Physics Chapter Test" required>
+                </div>
+                <div class="form-group">
+                    <label>Institute Name (Header Title)</label>
+                    <input type="text" id="checkoutInstitute" class="form-control" value="EXPERT CLASSES ROURKELA" required>
+                </div>
+                <div style="display:flex; gap:12px;">
+                    <div class="form-group" style="flex:1;">
+                        <label>Duration (Minutes)</label>
+                        <input type="number" id="checkoutDuration" class="form-control" value="60" min="5" required>
+                    </div>
+                    <div class="form-group" style="flex:1;">
+                        <label>Subject</label>
+                        <input type="text" id="checkoutSubject" class="form-control" required readonly>
+                    </div>
+                </div>
+                
+                <div class="form-group">
+                    <label>Paper Instructions / Notice</label>
+                    <textarea id="checkoutInstructions" class="form-control" rows="2">1. All questions are compulsory. 2. Write neat and legible code where applicable.</textarea>
+                </div>
+
+                <div class="form-group">
+                    <label>Paper Watermark Text</label>
+                    <input type="text" id="checkoutWatermark" class="form-control" value="EXPERT CLASSES - ROURKELA">
+                </div>
+
+                <div style="background-color:var(--sr-surface-light); padding:12px; border-radius:var(--radius-md); margin-bottom:16px;">
+                    <label style="display:flex; align-items:center; gap:8px; cursor:pointer; color:white; font-size:0.9rem;">
+                        <input type="checkbox" id="chkIncludeAnswers" checked style="width:18px; height:18px; accent-color:var(--sr-secondary);">
+                        <strong>Include Teacher Solution & Answer Key Page</strong>
+                    </label>
+                    <p style="font-size:0.75rem; color:var(--sr-muted); margin:4px 0 0 26px;">Appends a separate detailed solution sheet at the end of PDF printout.</p>
+                </div>
+                
+                <div id="adminBatchSection" class="form-group" style="display: none;">
+                    <label>Assign to Student Batch (Publish Online to App)</label>
+                    <select id="checkoutBatch" class="form-control">
+                        <option value="">Do not publish online (PDF Print Only)</option>
+                        <!-- Populated dynamically -->
+                    </select>
+                </div>
+
+                <div style="display: flex; gap: 12px; margin-top: 20px;">
+                    <button type="button" onclick="checkoutPrint()" class="btn btn-outline" style="flex: 1; justify-content: center; border-color:#374151; color: white;">
+                        <i class="fa-solid fa-file-pdf"></i> Download PDF
+                    </button>
+                    <button type="submit" id="btnPublishTest" class="btn btn-primary" style="flex: 1; justify-content: center;">
+                        <i class="fa-solid fa-cloud-arrow-up"></i> Publish Online
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- KNOWLEDGEBOAT LAUNCHER MODAL -->
+    <div id="kbLauncherModal" class="modal-overlay">
+        <div class="modal-content" style="max-width: 750px; max-height: 85vh; overflow-y:auto;">
+            <div class="modal-header">
+                <h3><i class="fa-solid fa-globe" style="color:#10B981;"></i> Knowledgeboat Solutions Portal</h3>
+                <button class="close-btn" onclick="closeModal('kbLauncherModal')">&times;</button>
+            </div>
+            <p class="text-muted" style="font-size: 0.85rem; margin-bottom: 12px;">Log into your Knowledgeboat account to access full textbook solutions, then pick and import questions into your practice paper.</p>
+
+            <div style="background-color: rgba(16, 185, 129, 0.1); border: 1px solid rgba(16, 185, 129, 0.3); border-radius: var(--radius-md); padding: 12px; margin-bottom: 16px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+                <div>
+                    <strong style="color: #A7F3D0; font-size: 0.9rem;">Knowledgeboat Account & Bookmarklet:</strong>
+                    <p style="font-size: 0.78rem; color: var(--sr-muted); margin: 2px 0 0 0;">Sign in to unlock solutions, then use the 1-click Bookmarklet to import questions directly into your paper.</p>
+                </div>
+                <div style="display:flex; gap:8px;">
+                    <a href="kb-bookmarklet.html" target="_blank" class="btn btn-outline" style="font-size: 0.8rem; padding: 6px 12px; border-color:#10B981; color:#10B981;">
+                        <i class="fa-solid fa-bookmark"></i> Get Bookmarklet
+                    </a>
+                    <a href="https://www.knowledgeboat.com/login" target="_blank" class="btn btn-primary" style="font-size: 0.8rem; padding: 6px 14px; background-color:#10B981; border-color:#10B981;">
+                        <i class="fa-solid fa-right-to-bracket"></i> Login KB Account
+                    </a>
+                </div>
+            </div>
+
+            <!-- CLASS 10 ICSE -->
+            <h4 style="color: var(--sr-secondary); font-size: 0.95rem; margin: 16px 0 8px 0; border-bottom: 1px solid var(--sr-border); padding-bottom: 6px;">
+                <i class="fa-solid fa-graduation-cap"></i> ICSE Class 10
+            </h4>
+            <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+                <a href="https://www.knowledgeboat.com/learn/class-10-icse-sumita-arora-computer-applications-bluej/content" target="_blank" class="btn btn-outline" style="justify-content:flex-start; border-color:#374151; color:white; font-size:0.78rem;">
+                    <i class="fa-brands fa-java" style="color:var(--sr-secondary);"></i> Java — Sumita Arora (APC)
+                </a>
+                <a href="https://www.knowledgeboat.com/learn/class-10-logix-icse-computer-applications-java-bluej/content" target="_blank" class="btn btn-outline" style="justify-content:flex-start; border-color:#374151; color:white; font-size:0.78rem;">
+                    <i class="fa-brands fa-java" style="color:#F58220;"></i> Java — Logix Kips (BlueJ)
+                </a>
+                <a href="https://www.knowledgeboat.com/learn/class-10-icse-concise-physics-selina/content" target="_blank" class="btn btn-outline" style="justify-content:flex-start; border-color:#374151; color:white; font-size:0.78rem;">
+                    <i class="fa-solid fa-bolt" style="color:#38BDF8;"></i> Physics — Concise Selina
+                </a>
+                <a href="https://www.knowledgeboat.com/learn/class-10-icse-concise-chemistry-selina/content" target="_blank" class="btn btn-outline" style="justify-content:flex-start; border-color:#374151; color:white; font-size:0.78rem;">
+                    <i class="fa-solid fa-flask" style="color:#A78BFA;"></i> Chemistry — Concise Selina
+                </a>
+                <a href="https://www.knowledgeboat.com/learn/class-10-icse-dalal-simplified-chemistry/content" target="_blank" class="btn btn-outline" style="justify-content:flex-start; border-color:#374151; color:white; font-size:0.78rem;">
+                    <i class="fa-solid fa-flask" style="color:#C084FC;"></i> Chemistry — Dalal Simplified
+                </a>
+                <a href="https://www.knowledgeboat.com/learn/class-10-icse-concise-biology-selina/content" target="_blank" class="btn btn-outline" style="justify-content:flex-start; border-color:#374151; color:white; font-size:0.78rem;">
+                    <i class="fa-solid fa-dna" style="color:#10B981;"></i> Biology — Concise Selina
+                </a>
+                <a href="https://www.knowledgeboat.com/learn/class-10-icse-ml-aggarwal-maths/content" target="_blank" class="btn btn-outline" style="justify-content:flex-start; border-color:#374151; color:white; font-size:0.78rem;">
+                    <i class="fa-solid fa-calculator" style="color:#F43F5E;"></i> Maths — ML Aggarwal
+                </a>
+                <a href="https://www.knowledgeboat.com/learn/class-10-icse-concise-maths-selina/content" target="_blank" class="btn btn-outline" style="justify-content:flex-start; border-color:#374151; color:white; font-size:0.78rem;">
+                    <i class="fa-solid fa-calculator" style="color:#FB923C;"></i> Maths — Concise Selina
+                </a>
+                <a href="https://www.knowledgeboat.com/learn/class-10-icse-rs-aggarwal-maths/content" target="_blank" class="btn btn-outline" style="justify-content:flex-start; border-color:#374151; color:white; font-size:0.78rem;">
+                    <i class="fa-solid fa-calculator" style="color:#FBBF24;"></i> Maths — RS Aggarwal
+                </a>
+                <a href="https://www.knowledgeboat.com/learn/class-10-icse-total-geography/content" target="_blank" class="btn btn-outline" style="justify-content:flex-start; border-color:#374151; color:white; font-size:0.78rem;">
+                    <i class="fa-solid fa-earth-americas" style="color:#2DD4BF;"></i> Geography — Total Geography
+                </a>
+                <a href="https://www.knowledgeboat.com/learn/class-10-icse-total-history-civics/content" target="_blank" class="btn btn-outline" style="justify-content:flex-start; border-color:#374151; color:white; font-size:0.78rem;">
+                    <i class="fa-solid fa-landmark" style="color:#F472B6;"></i> History & Civics — Total
+                </a>
+                <a href="https://www.knowledgeboat.com/learn/class-10-icse-kundra-history-civics/content" target="_blank" class="btn btn-outline" style="justify-content:flex-start; border-color:#374151; color:white; font-size:0.78rem;">
+                    <i class="fa-solid fa-landmark" style="color:#E879F9;"></i> History & Civics — Kundra
+                </a>
+                <a href="https://www.knowledgeboat.com/learn/class-10-icse-commercial-applications-goyal/content" target="_blank" class="btn btn-outline" style="justify-content:flex-start; border-color:#374151; color:white; font-size:0.78rem;">
+                    <i class="fa-solid fa-briefcase" style="color:#60A5FA;"></i> Commercial Applications
+                </a>
+                <a href="https://www.knowledgeboat.com/learn/class-10-icse-veena-bhargava-goyal-geography/content" target="_blank" class="btn btn-outline" style="justify-content:flex-start; border-color:#374151; color:white; font-size:0.78rem;">
+                    <i class="fa-solid fa-earth-americas" style="color:#34D399;"></i> Geography — Veena Bhargava
+                </a>
+            </div>
+
+            <!-- CLASS 9 ICSE -->
+            <h4 style="color: var(--sr-secondary); font-size: 0.95rem; margin: 20px 0 8px 0; border-bottom: 1px solid var(--sr-border); padding-bottom: 6px;">
+                <i class="fa-solid fa-graduation-cap"></i> ICSE Class 9
+            </h4>
+            <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+                <a href="https://www.knowledgeboat.com/learn/class-9-logix-icse-computer-applications-java-bluej/content" target="_blank" class="btn btn-outline" style="justify-content:flex-start; border-color:#374151; color:white; font-size:0.78rem;">
+                    <i class="fa-brands fa-java" style="color:var(--sr-secondary);"></i> Java — Logix Kips (BlueJ)
+                </a>
+                <a href="https://www.knowledgeboat.com/learn/class-9-icse-concise-physics-selina/content" target="_blank" class="btn btn-outline" style="justify-content:flex-start; border-color:#374151; color:white; font-size:0.78rem;">
+                    <i class="fa-solid fa-bolt" style="color:#38BDF8;"></i> Physics — Concise Selina
+                </a>
+                <a href="https://www.knowledgeboat.com/learn/class-9-icse-concise-chemistry-selina/content" target="_blank" class="btn btn-outline" style="justify-content:flex-start; border-color:#374151; color:white; font-size:0.78rem;">
+                    <i class="fa-solid fa-flask" style="color:#A78BFA;"></i> Chemistry — Concise Selina
+                </a>
+                <a href="https://www.knowledgeboat.com/learn/class-9-icse-dalal-simplified-chemistry/content" target="_blank" class="btn btn-outline" style="justify-content:flex-start; border-color:#374151; color:white; font-size:0.78rem;">
+                    <i class="fa-solid fa-flask" style="color:#C084FC;"></i> Chemistry — Dalal Simplified
+                </a>
+                <a href="https://www.knowledgeboat.com/learn/class-9-icse-concise-biology-selina/content" target="_blank" class="btn btn-outline" style="justify-content:flex-start; border-color:#374151; color:white; font-size:0.78rem;">
+                    <i class="fa-solid fa-dna" style="color:#10B981;"></i> Biology — Concise Selina
+                </a>
+                <a href="https://www.knowledgeboat.com/learn/class-9-icse-ml-aggarwal-maths/content" target="_blank" class="btn btn-outline" style="justify-content:flex-start; border-color:#374151; color:white; font-size:0.78rem;">
+                    <i class="fa-solid fa-calculator" style="color:#F43F5E;"></i> Maths — ML Aggarwal
+                </a>
+                <a href="https://www.knowledgeboat.com/learn/class-9-icse-concise-maths-selina/content" target="_blank" class="btn btn-outline" style="justify-content:flex-start; border-color:#374151; color:white; font-size:0.78rem;">
+                    <i class="fa-solid fa-calculator" style="color:#FB923C;"></i> Maths — Concise Selina
+                </a>
+                <a href="https://www.knowledgeboat.com/learn/class-9-icse-total-geography/content" target="_blank" class="btn btn-outline" style="justify-content:flex-start; border-color:#374151; color:white; font-size:0.78rem;">
+                    <i class="fa-solid fa-earth-americas" style="color:#2DD4BF;"></i> Geography — Total Geography
+                </a>
+                <a href="https://www.knowledgeboat.com/learn/class-9-icse-total-history-civics/content" target="_blank" class="btn btn-outline" style="justify-content:flex-start; border-color:#374151; color:white; font-size:0.78rem;">
+                    <i class="fa-solid fa-landmark" style="color:#F472B6;"></i> History & Civics — Total
+                </a>
+            </div>
+
+            <!-- QUICK LINKS -->
+            <div style="margin-top:16px; display:flex; gap:8px; flex-wrap:wrap;">
+                <a href="https://www.knowledgeboat.com/solutions/icse#class-10" target="_blank" class="btn btn-outline" style="font-size:0.78rem; border-color:#374151; color:var(--sr-secondary);">
+                    <i class="fa-solid fa-list"></i> Browse All Class 10
+                </a>
+                <a href="https://www.knowledgeboat.com/solutions/icse#class-9" target="_blank" class="btn btn-outline" style="font-size:0.78rem; border-color:#374151; color:var(--sr-secondary);">
+                    <i class="fa-solid fa-list"></i> Browse All Class 9
+                </a>
+            </div>
+
+            <div style="margin-top:16px; text-align:right;">
+                <button onclick="closeModal('kbLauncherModal')" class="btn btn-primary">Close Launcher</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- PRINT CANVAS CONTAINER (Hidden on screen, populated on print) -->
+    <div id="printPaperContainer"></div>
+
+    <!-- Firebase SDK Compat -->
+    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore-compat.js"></script>
+    <script src="app.js"></script>
+
+    <script>
+        // Theme Switching Engine (Dark / Light)
+        function toggleTheme() {
+            document.body.classList.toggle('light-theme');
+            const isLight = document.body.classList.contains('light-theme');
+            const btn = document.getElementById('themeToggleBtn');
+            if (btn) {
+                btn.innerHTML = isLight 
+                    ? `<i class="fa-solid fa-sun" style="color:var(--sr-secondary);"></i> Light` 
+                    : `<i class="fa-solid fa-moon"></i> Dark`;
+            }
+            try { localStorage.setItem('expert_generator_theme', isLight ? 'light' : 'dark'); } catch(e){}
+        }
+
+        if (typeof window !== 'undefined' && localStorage.getItem('expert_generator_theme') === 'light') {
+            document.body.classList.add('light-theme');
+            document.addEventListener('DOMContentLoaded', () => {
+                const btn = document.getElementById('themeToggleBtn');
+                if (btn) btn.innerHTML = `<i class="fa-solid fa-sun" style="color:var(--sr-secondary);"></i> Light`;
+            });
+        }
+
+        // Initialize Firebase
+        if (typeof firebaseConfig !== 'undefined') {
+            firebase.initializeApp(firebaseConfig);
+        }
+        if (typeof window.db === 'undefined' && typeof firebase !== 'undefined' && firebase.firestore) {
+            window.db = firebase.firestore();
+        }
+        let isAdminLoggedIn = false;
+
+        firebase.auth().onAuthStateChanged(async user => {
+            if (user) {
+                try {
+                    const adminDoc = await db.collection('admins').doc(user.uid).get();
+                    if (adminDoc.exists) {
+                        isAdminLoggedIn = true;
+                        document.getElementById('adminBatchSection').style.display = 'block';
+                        loadActiveBatches();
+                    }
+                } catch (e) {}
+            }
+        });
+
+        // Subjects Catalog Database
+        const subjectCatalog = [
+            { id: "java", classGroup: "icse10", title: "Computer Applications (Java)", board: "ICSE Class 10", author: "Sumita Arora & Kips Solutions", icon: "fa-brands fa-java", kbBadge: "Knowledgeboat Verified" },
+            { id: "physics", classGroup: "icse10", title: "Concise Physics", board: "ICSE Class 10", author: "Selina Publishers", icon: "fa-solid fa-bolt", kbBadge: "Knowledgeboat Verified" },
+            { id: "chemistry", classGroup: "icse10", title: "Concise Chemistry", board: "ICSE Class 10", author: "Selina Publishers", icon: "fa-solid fa-flask", kbBadge: "Knowledgeboat Verified" },
+            { id: "biology", classGroup: "icse10", title: "Concise Biology", board: "ICSE Class 10", author: "Selina Publishers", icon: "fa-solid fa-dna", kbBadge: "Knowledgeboat Verified" },
+            { id: "maths10", classGroup: "icse10", title: "Mathematics", board: "ICSE Class 10", author: "ML Aggarwal Solutions", icon: "fa-solid fa-calculator", kbBadge: "Knowledgeboat Verified" },
+            { id: "cbse_science", classGroup: "cbse10", title: "Class 10 Science", board: "CBSE / Board 10", author: "NCERT & Exemplar Solutions", icon: "fa-solid fa-atom", kbBadge: "NCERT Official" },
+        ];
+
+        // Comprehensive Question Database (ICSE Knowledgeboat + Board Papers)
+        let questionDatabase = [
+            // Maths - ICSE 10 (Similarity & Triangles - Selina & ML Aggarwal)
+            { 
+                id: "kb_m_sim1", 
+                subject: "maths10", 
+                chapter: "Similarity (Triangles)", 
+                topic: "Basic Proportionality Theorem", 
+                difficulty: "Medium", 
+                type: "subjective", 
+                marks: 3, 
+                text: "In $\\Delta ABC$, $DE \\parallel BC$ intersecting $AB$ at $D$ and $AC$ at $E$. If $AD = 3.6 \\text{ cm}$, $AB = 9 \\text{ cm}$, and $AC = 10 \\text{ cm}$, calculate the length of $EC$.",
+                imageUrl: "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='280' height='180' viewBox='0 0 280 180'><polygon points='140,20 30,160 250,160' fill='none' stroke='%2338BDF8' stroke-width='2.5'/><line x1='74' y1='90' x2='206' y2='90' stroke='%23F58220' stroke-width='2.5' stroke-dasharray='4,4'/><text x='140' y='15' fill='%23111827' font-size='14' font-weight='bold' text-anchor='middle'>A</text><text x='18' y='170' fill='%23111827' font-size='14' font-weight='bold'>B</text><text x='255' y='170' fill='%23111827' font-size='14' font-weight='bold'>C</text><text x='60' y='85' fill='%23111827' font-size='13' font-weight='bold'>D</text><text x='215' y='85' fill='%23111827' font-size='13' font-weight='bold'>E</text></svg>",
+                solution: "By Thales Theorem (BPT): $\\frac{AD}{DB} = \\frac{AE}{EC}$. Since $AB = 9 \\text{ cm}$, $DB = 9 - 3.6 = 5.4 \\text{ cm}$. $\\frac{3.6}{5.4} = \\frac{2}{3}$. Therefore $\\frac{AE}{EC} = \\frac{2}{3} \\implies \\frac{AE}{AE+EC} = \\frac{2}{5} \\implies AE = \\frac{2}{5} \\times 10 = 4 \\text{ cm}$. $EC = 10 - 4 = 6 \\text{ cm}$." 
+            },
+            { 
+                id: "kb_m_sim2", 
+                subject: "maths10", 
+                chapter: "Similarity (Triangles)", 
+                topic: "Area Ratio Theorem", 
+                difficulty: "Hard", 
+                type: "subjective", 
+                marks: 4, 
+                text: "Given $\\Delta ABC \\sim \\Delta PQR$ with $\\frac{\\text{Area}(\\Delta ABC)}{\\text{Area}(\\Delta PQR)} = \\frac{9}{16}$. If $BC = 4.5 \\text{ cm}$, calculate the corresponding side $QR$.", 
+                imageUrl: "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='320' height='150' viewBox='0 0 320 150'><polygon points='60,20 10,130 110,130' fill='none' stroke='%2338BDF8' stroke-width='2'/><polygon points='230,10 160,130 300,130' fill='none' stroke='%23F58220' stroke-width='2'/><text x='60' y='15' fill='%23111827' font-size='13' font-weight='bold'>A</text><text x='230' y='8' fill='%23111827' font-size='13' font-weight='bold'>P</text><text x='110' y='45' fill='%2338BDF8' font-size='11'>Area = 9 cm²</text><text x='290' y='45' fill='%23F58220' font-size='11'>Area = 16 cm²</text></svg>",
+                solution: "By Area Ratio Theorem: $\\frac{\\text{Area}(\\Delta ABC)}{\\text{Area}(\\Delta PQR)} = \\left(\\frac{BC}{QR}\\right)^2 \\implies \\frac{9}{16} = \\left(\\frac{4.5}{QR}\\right)^2 \\implies \\frac{3}{4} = \\frac{4.5}{QR} \\implies QR = \\frac{4.5 \\times 4}{3} = 6 \\text{ cm}$." 
+            },
+            { 
+                id: "kb_m_sim3", 
+                subject: "maths10", 
+                chapter: "Similarity (Triangles)", 
+                topic: "Right Angled Triangles & Similarity", 
+                difficulty: "Medium", 
+                type: "mcq", 
+                marks: 1, 
+                text: "In $\\Delta ABC$, $\\angle B = 90^\\circ$ and $BD \\perp AC$. Which of the following is correct?", 
+                options: ["$BD^2 = AD \\times DC$", "$AB^2 = AD \\times DC$", "$BC^2 = AD \\times AC$", "$BD = AD + DC$"], 
+                correctAnswer: 0, 
+                solution: "In a right triangle, altitude to hypotenuse satisfies $BD^2 = AD \\times DC$." 
+            },
+            { 
+                id: "kb_m_sim4", 
+                subject: "maths10", 
+                chapter: "Similarity (Triangles)", 
+                topic: "Scale Factor & Map Ratio", 
+                difficulty: "Medium", 
+                type: "subjective", 
+                marks: 3, 
+                text: "A model of a building is constructed to a scale of $1 : 200$. If the area of the floor of a room in the model is $12 \\text{ cm}^2$, calculate the actual floor area of the room in square meters.", 
+                solution: "Scale factor $k = 1/200$. $\\frac{\\text{Model Area}}{\\text{Actual Area}} = k^2 = \\frac{1}{40000}$. Actual Area = $12 \\times 40,000 \\text{ cm}^2 = 480,000 \\text{ cm}^2 = 48 \\text{ m}^2$." 
+            },
+
+            // Goods & Services Tax (GST)
+            { id: "kb_m_gst1", subject: "maths10", chapter: "Goods & Services Tax (GST)", topic: "Intra-state Tax", difficulty: "Medium", type: "subjective", marks: 4, text: "A dealer in Rourkela buys an article for Rs 5,000 and sells it to a consumer for Rs 6,500. If GST rate is 18%, calculate CGST and SGST paid by consumer.", solution: "GST = 18%. CGST = 9%, SGST = 9%. CGST = 9% of 6,500 = Rs 585. SGST = 9% of 6,500 = Rs 585. Total tax = Rs 1,170." },
+            { id: "kb_m_gst2", subject: "maths10", chapter: "Goods & Services Tax (GST)", topic: "Inter-state Tax", difficulty: "Easy", type: "mcq", marks: 1, text: "When goods are sold from Odisha to West Bengal (Inter-state supply), which tax is levied?", options: ["CGST only", "SGST only", "IGST only", "Both CGST and SGST"], correctAnswer: 2, solution: "Inter-state supply attracts Integrated GST (IGST)." },
+
+            // Linear Inequations
+            { id: "kb_m_ineq1", subject: "maths10", chapter: "Linear Inequations", topic: "Number Line", difficulty: "Medium", type: "subjective", marks: 3, text: "Solve the inequation: $-3 < 2x - 1 \\le 9, x \\in \\mathbb{R}$.", solution: "Add 1 to all parts: $-2 < 2x \\le 10 \\implies -1 < x \\le 5, x \\in \\mathbb{R}$." },
+
+            // Quadratic Equations
+            { id: "kb_m_quad1", subject: "maths10", chapter: "Quadratic Equations", topic: "Formula Method", difficulty: "Medium", type: "subjective", marks: 4, text: "Solve for $x$: $2x^2 - 7x + 3 = 0$ using the quadratic formula $x = \\frac{-b \\pm \\sqrt{b^2 - 4ac}}{2a}$.", solution: "$a=2, b=-7, c=3$. $D = (-7)^2 - 4(2)(3) = 49 - 24 = 25$. $x = \\frac{7 \\pm 5}{4} \\implies x = 3$ or $x = 0.5$." },
+
+            // Java - ICSE 10
+            { id: "kb_j1", subject: "java", chapter: "Iterative Constructs in Java", topic: "Output Tracing", difficulty: "Medium", type: "subjective", marks: 2, text: "Analyze the following code segment and write the output:\n```java\nint i = 1, j = 10;\ndo {\n    if(i++ > --j) {\n        continue;\n    }\n} while(i < 5);\nSystem.out.println(\"i = \" + i + \" and j = \" + j);\n```", solution: "Initial: i=1, j=10. Loop 1: i++(1), --j(9). 1>9 false. i becomes 2, j becomes 9. Condition 2<5 true.\nLoop 2: i++(2), --j(8). 2>8 false. i=3, j=8. Condition 3<5 true.\nLoop 3: i++(3), --j(7). 3>7 false. i=4, j=7. Condition 4<5 true.\nLoop 4: i++(4), --j(6). 4>6 false. i=5, j=6. Condition 5<5 false.\nOutput: i = 5 and j = 6" },
+            { id: "kb_j2", subject: "java", chapter: "Iterative Constructs in Java", topic: "Loop Count", difficulty: "Hard", type: "mcq", marks: 1, text: "How many times will the outer loop execute in the following snippet?\n```java\nfor(int i = 5; i > 0; i--) {\n    for(int j = 0; j < i; j++) {\n        System.out.print(j);\n    }\n}\n```", options: ["10 times", "5 times", "15 times", "Infinite"], correctAnswer: 1, solution: "Outer loop runs for i = 5, 4, 3, 2, 1 (total 5 times)." },
+            { id: "kb_j3", subject: "java", chapter: "String Handling", topic: "String Methods", difficulty: "Easy", type: "mcq", marks: 1, text: "What is the output of `\"Computer\".substring(3, 6)` in Java?", options: ["put", "pute", "mpu", "mput"], correctAnswer: 0, solution: "substring(3, 6) extracts characters at index 3, 4, 5 -> 'p', 'u', 't'." },
+            { id: "kb_j4", subject: "java", chapter: "String Handling", topic: "Index Tracing", difficulty: "Medium", type: "subjective", marks: 2, text: "What is the value of `x` and `y` after execution?\n```java\nString s = \"KNOWLEDGE BOAT\";\nint x = s.indexOf('E');\nint y = s.lastIndexOf('E');\n```", solution: "x = 6 (first index of 'E' in KNOWLEDGE), y = 8 (last index of 'E')." },
+
+            // Physics - ICSE 10
+            { id: "kb_p1", subject: "physics", chapter: "Force", topic: "Moment of Force", difficulty: "Easy", type: "mcq", marks: 1, text: "The SI unit of moment of force (torque) is:", options: ["N m", "N m^-1", "kg m s^-1", "J s"], correctAnswer: 0, solution: "Moment of force = Force x perpendicular distance = N x m = N m." },
+            { id: "kb_p2", subject: "physics", chapter: "Force", topic: "Equilibrium Numericals", difficulty: "Medium", type: "subjective", marks: 3, text: "A half-meter ruler is pivoted at its 25 cm mark. A weight of 50 gf is suspended at the 50 cm mark. Where should a weight of 100 gf be placed to keep it horizontal?", solution: "Clockwise moment = 50 gf x (50-25) cm = 1250 gf cm. Anti-clockwise moment = 100 gf x d. 100 d = 1250 => d = 12.5 cm from pivot. Position = 25 - 12.5 = 12.5 cm mark." },
+            { id: "kb_p3", subject: "physics", chapter: "Work, Energy & Power", topic: "Conservation of Energy", difficulty: "Easy", type: "mcq", marks: 1, text: "When a body falls freely under gravity, its total mechanical energy:", options: ["Increases", "Decreases", "Remains constant", "First increases then decreases"], correctAnswer: 2, solution: "According to the law of conservation of energy, total mechanical energy remains constant." },
+            { id: "kb_p4", subject: "physics", chapter: "Refraction through a Lens", topic: "Lens Formula", difficulty: "Hard", type: "subjective", marks: 4, text: "An object is placed at a distance of 12 cm in front of a concave lens of focal length 18 cm. Find the image position and nature.", solution: "u = -12 cm, f = -18 cm. 1/v - 1/u = 1/f => 1/v = 1/(-18) + 1/(-12) = -5/36 => v = -7.2 cm. Image is virtual, erect and diminished." },
+            { id: "kb_p5", subject: "physics", chapter: "Sound", topic: "Echoes", difficulty: "Medium", type: "subjective", marks: 3, text: "A man fires a gun in front of a cliff and hears an echo after 3 s. If speed of sound in air is 340 m/s, calculate distance to cliff.", solution: "2 d = v x t => 2 d = 340 x 3 = 1020 m => d = 510 m." },
+
+            // Chemistry - ICSE 10
+            { id: "kb_c1", subject: "chemistry", chapter: "Chemical Bonding", topic: "Types of Bonds", difficulty: "Easy", type: "mcq", marks: 1, text: "A bond formed by mutual sharing of electron pairs between two non-metal atoms is:", options: ["Electrovalent", "Covalent", "Coordinate", "Metallic"], correctAnswer: 1, solution: "Covalent bonds form via mutual sharing of electron pairs." },
+            { id: "kb_c2", subject: "chemistry", chapter: "Chemical Bonding", topic: "Dot Structures", difficulty: "Medium", type: "subjective", marks: 3, text: "Draw the electron dot structure of Hydronium ion (H3O+).", solution: "H3O+ has two covalent bonds and one coordinate bond formed by water molecule lending a lone pair to H+." },
+            { id: "kb_c3", subject: "chemistry", chapter: "Periodic Table & Trends", topic: "Atomic Radius", difficulty: "Easy", type: "mcq", marks: 1, text: "On moving left to right across a period in the periodic table, atomic radius:", options: ["Increases", "Decreases", "Remains same", "First increases then decreases"], correctAnswer: 1, solution: "Nuclear charge increases across a period, pulling electrons closer, reducing atomic radius." },
+
+            // Biology & Math
+            { id: "kb_b1", subject: "biology", chapter: "Cell Cycle & Division", topic: "Mitosis", difficulty: "Medium", type: "subjective", marks: 3, text: "State three main differences between Mitosis and Meiosis cell division.", solution: "1. Mitosis occurs in somatic cells, Meiosis in germ cells. 2. Mitosis produces 2 diploid cells, Meiosis produces 4 haploid cells. 3. Crossing over occurs only in Meiosis." },
+            { id: "kb_m1", subject: "maths10", chapter: "Goods & Services Tax (GST)", topic: "Intra-state Tax", difficulty: "Medium", type: "subjective", marks: 4, text: "A dealer in Rourkela buys an article for Rs 5,000 and sells it to a consumer for Rs 6,500. If GST rate is 18%, calculate CGST and SGST paid by consumer.", solution: "GST = 18%. CGST = 9%, SGST = 9%. CGST = 9% of 6,500 = Rs 585. SGST = 9% of 6,500 = Rs 585. Total tax = Rs 1,170." }
+        ];
+
+        let selectedSubject = '';
+        let selectedChapters = [];
+        let selectedQuestions = [];
+
+        // Render Step 1 Subject Cards
+        function renderSubjectCards(filterGroup = 'all') {
+            const grid = document.getElementById('subjectGrid');
+            grid.innerHTML = '';
+
+            const filtered = subjectCatalog.filter(s => filterGroup === 'all' || s.classGroup === filterGroup);
+            
+            filtered.forEach(s => {
+                const isSel = selectedSubject === s.id;
+                grid.innerHTML += `
+                    <div class="subject-card ${isSel ? 'selected' : ''}" onclick="selectSubject('${s.id}')">
+                        <span class="badge-kb">${s.kbBadge}</span>
+                        <i class="${s.icon}"></i>
+                        <h3>${s.title}</h3>
+                        <p>${s.board}</p>
+                        <p style="font-size:0.75rem; color:var(--sr-secondary); margin-top:8px; font-weight:600;">${s.author}</p>
+                    </div>
+                `;
+            });
+        }
+
+        function filterSubjectCatalog(group, btnElem) {
+            document.querySelectorAll('.class-tab-btn').forEach(b => b.classList.remove('active'));
+            btnElem.classList.add('active');
+            renderSubjectCards(group);
+        }
+
+        function selectSubject(subjectId) {
+            selectedSubject = subjectId;
+            renderSubjectCards();
+
+            const btn = document.getElementById('btnStep1Next');
+            btn.disabled = false;
+            btn.innerHTML = `Proceed to Chapter Selector <i class="fa-solid fa-arrow-right"></i>`;
+
+            selectedChapters = [];
+            selectedQuestions = [];
+        }
+
+        // Render Step 2 Chapters List
+        function loadChaptersGrid() {
+            const container = document.getElementById('chaptersList');
+            container.innerHTML = '';
+
+            const chapters = [...new Set(questionDatabase
+                .filter(q => q.subject === selectedSubject)
+                .map(q => q.chapter))];
+
+            if (chapters.length === 0) {
+                container.innerHTML = '<p class="text-muted" style="text-align:center; padding:30px 0;">No predefined chapters found for this subject. You can still proceed and add custom questions!</p>';
+                return;
+            }
+
+            chapters.forEach((ch, idx) => {
+                const count = questionDatabase.filter(q => q.subject === selectedSubject && q.chapter === ch).length;
+                const isChecked = selectedChapters.includes(ch);
+                container.innerHTML += `
+                    <div class="chapter-row" onclick="toggleChapterRow(event, ${idx})">
+                        <input type="checkbox" id="chkCh_${idx}" value="${ch}" ${isChecked ? 'checked' : ''} onchange="handleChapterCheckboxChange(event)">
+                        <div class="chapter-details">
+                            <h4>Chapter ${idx + 1}: ${ch}</h4>
+                            <p>${count} board/Knowledgeboat question(s) available</p>
+                        </div>
+                    </div>
+                `;
+            });
+        }
+
+        function toggleChapterRow(event, idx) {
+            if (event.target.tagName === 'INPUT') return;
+            const chk = document.getElementById(`chkCh_${idx}`);
+            chk.checked = !chk.checked;
+            handleChapterCheckboxChange({ target: chk });
+        }
+
+        function handleChapterCheckboxChange(e) {
+            const val = e.target.value;
+            if (e.target.checked) {
+                if (!selectedChapters.includes(val)) selectedChapters.push(val);
+            } else {
+                selectedChapters = selectedChapters.filter(ch => ch !== val);
+            }
+        }
+
+        function toggleSelectAllChapters(select) {
+            selectedChapters = [];
+            const checkboxes = document.querySelectorAll('#chaptersList input[type="checkbox"]');
+            checkboxes.forEach(chk => {
+                chk.checked = select;
+                if (select) selectedChapters.push(chk.value);
+            });
+        }
+
+        function filterChaptersList() {
+            const query = document.getElementById('chapterSearchInput').value.toLowerCase();
+            document.querySelectorAll('#chaptersList .chapter-row').forEach(row => {
+                const text = row.innerText.toLowerCase();
+                row.style.display = text.includes(query) ? 'flex' : 'none';
+            });
+        }
+
+        // Wizard Stepper Navigation
+        function updateMobileCartBarVisibility(step) {
+            const bar = document.getElementById('mobileCartBar');
+            if (bar) {
+                if (step === 3 && window.innerWidth <= 768) {
+                    bar.style.display = 'flex';
+                } else {
+                    bar.style.display = 'none';
+                }
+            }
+        }
+
+        function nextStep(step) {
+            if (step === 2) {
+                if (!selectedSubject) return;
+                loadChaptersGrid();
+                document.getElementById('stepNode1').className = 'step-node completed';
+                document.getElementById('stepNode2').className = 'step-node active';
+            } else if (step === 3) {
+                if (selectedChapters.length === 0) {
+                    alert("Please select at least one chapter.");
+                    return;
+                }
+                renderQuestionsList();
+                updateCartUI();
+                document.getElementById('stepNode2').className = 'step-node completed';
+                document.getElementById('stepNode3').className = 'step-node active';
+            }
+
+            document.querySelectorAll('.wizard-container').forEach(c => c.classList.remove('active'));
+            document.getElementById(`step${step}`).classList.add('active');
+            updateMobileCartBarVisibility(step);
+        }
+
+        function prevStep(step) {
+            if (step === 1) {
+                document.getElementById('stepNode1').className = 'step-node active';
+                document.getElementById('stepNode2').className = 'step-node';
+            } else if (step === 2) {
+                document.getElementById('stepNode2').className = 'step-node active';
+                document.getElementById('stepNode3').className = 'step-node';
+            }
+
+            document.querySelectorAll('.wizard-container').forEach(c => c.classList.remove('active'));
+            document.getElementById(`step${step}`).classList.add('active');
+            updateMobileCartBarVisibility(step);
+        }
+
+        // Workbench Mode Switcher
+        function switchWorkbenchMode(mode, tabElem) {
+            document.querySelectorAll('.workbench-tab').forEach(t => t.classList.remove('active'));
+            tabElem.classList.add('active');
+
+            document.querySelectorAll('.workbench-mode-panel').forEach(p => p.style.display = 'none');
+            if (mode === 'manual') document.getElementById('modeManual').style.display = 'block';
+            if (mode === 'auto') document.getElementById('modeAuto').style.display = 'block';
+            if (mode === 'custom') document.getElementById('modeCustom').style.display = 'block';
+            if (mode === 'kb_import') document.getElementById('modeKbImport').style.display = 'block';
+        }
+
+        // Step 3 Questions Browser Render
+        function renderQuestionsList() {
+            const grid = document.getElementById('questionsGrid');
+            grid.innerHTML = '';
+
+            const type = document.getElementById('typeFilter').value;
+            const diff = document.getElementById('diffFilter').value;
+            const query = (document.getElementById('qSearchInput')?.value || '').toLowerCase();
+
+            const filtered = questionDatabase.filter(q => {
+                if (q.subject !== selectedSubject) return false;
+                if (selectedChapters.length > 0 && !selectedChapters.includes(q.chapter)) return false;
+                if (type !== 'all' && q.type !== type) return false;
+                if (diff !== 'all' && q.difficulty !== diff) return false;
+                if (query && !q.text.toLowerCase().includes(query)) return false;
+                return true;
+            });
+
+            if (filtered.length === 0) {
+                grid.innerHTML = '<p class="text-muted" style="text-align:center; padding: 40px 0;">No matching questions found. Switch to Auto-Generator or Add Custom Questions.</p>';
+                return;
+            }
+
+            filtered.forEach(q => {
+                const isAdded = selectedQuestions.some(sq => sq.id === q.id);
+                const buttonHtml = isAdded
+                    ? `<button onclick="removeFromCart('${q.id}')" class="btn btn-outline" style="border-color: var(--danger-color); color: var(--danger-color); padding: 5px 12px; font-size: 0.8rem;"><i class="fa-solid fa-trash-can"></i> Remove</button>`
+                    : `<button onclick="addToCart('${q.id}')" class="btn btn-primary" style="padding: 5px 12px; font-size: 0.8rem;"><i class="fa-solid fa-cart-plus"></i> Add to Cart</button>`;
+
+                let optionsHtml = '';
+                if (q.type === 'mcq' && q.options) {
+                    optionsHtml = `
+                        <div class="q-options">
+                            <div>A) ${q.options[0]}</div>
+                            <div>B) ${q.options[1]}</div>
+                            <div>C) ${q.options[2]}</div>
+                            <div>D) ${q.options[3]}</div>
+                        </div>
+                    `;
+                }
+
+                let solutionHtml = q.solution ? `<div class="q-solution"><strong>Solution:</strong> ${q.solution}</div>` : '';
+                const imgHtml = buildImageHtml(q.imageUrl || '');
+
+                const cardId = 'qcard_' + q.id.replace(/[^a-z0-9]/gi, '_');
+                grid.innerHTML += `
+                    <div class="q-card" id="${cardId}">
+                        <div class="q-badges">
+                            <span class="badge-item badge-chapter">${q.chapter}</span>
+                            <span class="badge-item badge-topic">${q.topic}</span>
+                            <span class="badge-item badge-difficulty">${q.difficulty}</span>
+                            <span class="badge-item badge-source">${q.id.startsWith('kb_') ? 'Knowledgeboat' : 'Custom'}</span>
+                            <span class="badge-item" style="background-color:rgba(245,130,32,0.1); color:var(--sr-secondary); font-weight:700;">${q.marks} Mark(s)</span>
+                            ${q.imageUrl ? '<span class="badge-item" style="background-color:rgba(56,189,248,0.12); color:#38BDF8;"><i class="fa-solid fa-image"></i> Image</span>' : ''}
+                        </div>
+                        <div class="q-text">${formatCodeSnippetText(q.text)}</div>
+                        ${imgHtml}
+                        ${optionsHtml}
+                        ${solutionHtml}
+                        <div style="display:flex; justify-content:flex-end; border-top:1px solid var(--sr-border); padding-top:10px; margin-top:10px;">
+                            ${buttonHtml}
+                        </div>
+                    </div>
+                `;
+            });
+
+            // Render LaTeX in all newly added cards
+            requestAnimationFrame(() => {
+                filtered.forEach(q => {
+                    const cardId = 'qcard_' + q.id.replace(/[^a-z0-9]/gi, '_');
+                    const el = document.getElementById(cardId);
+                    if (el) renderLatexInElement(el);
+                });
+            });
+        }
+
+        function formatCodeSnippetText(text) {
+            // Replace code blocks first
+            let formatted = text.replace(/```(java|python|html|cpp|\w+)?\n([\s\S]*?)```/g, (match, lang, code) => {
+                return `<pre><code>${code.replace(/</g, '&lt;').replace(/>/g, '&gt;')}</code></pre>`;
+            });
+            return formatted;
+        }
+
+        // Render LaTeX in a DOM element using KaTeX auto-render
+        function renderLatexInElement(el) {
+            if (typeof renderMathInElement === 'function' && el) {
+                renderMathInElement(el, {
+                    delimiters: [
+                        { left: '$$', right: '$$', display: true },
+                        { left: '$',  right: '$',  display: false },
+                        { left: '\\(', right: '\\)', display: false },
+                        { left: '\\[', right: '\\]', display: true }
+                    ],
+                    throwOnError: false
+                });
+            }
+        }
+
+        // Global KaTeX auto-render initializer (called by onload of auto-render script)
+        function initKaTeXAutoRender() {
+            // Render any already-visible math on page
+            renderLatexInElement(document.body);
+        }
+
+        // Shared base64 / url state for attached image
+        let _attachedImageDataUrl = null;
+
+        // Handle file selected via <input type=file> or drag-drop
+        function handleImageFile(file) {
+            if (!file || !file.type.startsWith('image/')) {
+                alert('Please select a valid image file (JPG, PNG, GIF, SVG, WebP).');
+                return;
+            }
+            if (file.size > 4 * 1024 * 1024) {
+                alert('Image is too large (max 4 MB). Please resize it first.');
+                return;
+            }
+            const reader = new FileReader();
+            reader.onload = (e) => {
+                _attachedImageDataUrl = e.target.result; // base64 data URL
+                showAttachedImagePreview(_attachedImageDataUrl);
+            };
+            reader.readAsDataURL(file);
+        }
+
+        // Handle drag-drop onto the panel
+        function handleImageDrop(event) {
+            event.preventDefault();
+            document.getElementById('imgAttachPanel').classList.remove('drag-over');
+            const file = event.dataTransfer.files[0];
+            if (file) handleImageFile(file);
+        }
+
+        // Handle URL pasted into fallback input
+        function previewCustomImageUrl() {
+            const url = document.getElementById('customQImageUrl').value.trim();
+            if (url) {
+                _attachedImageDataUrl = url;
+                showAttachedImagePreview(url);
+            } else {
+                if (!document.getElementById('customQImageFile').value) {
+                    clearAttachedImage();
+                }
+            }
+        }
+
+        // Show preview image in the panel
+        function showAttachedImagePreview(src) {
+            const previewArea = document.getElementById('imgPreviewArea');
+            const previewImg = document.getElementById('customQImagePreview');
+            const panel = document.getElementById('imgAttachPanel');
+            previewImg.src = src;
+            previewArea.style.display = 'block';
+            panel.classList.add('has-image');
+        }
+
+        // Remove attached image
+        function clearAttachedImage() {
+            _attachedImageDataUrl = null;
+            document.getElementById('customQImageUrl').value = '';
+            document.getElementById('customQImageFile').value = '';
+            document.getElementById('customQImagePreview').src = '';
+            document.getElementById('imgPreviewArea').style.display = 'none';
+            document.getElementById('imgAttachPanel').classList.remove('has-image');
+        }
+
+        // Build image HTML for live preview and PDF
+        function buildImageHtml(imageUrl, forPrint = false) {
+            if (!imageUrl) return '';
+            if (forPrint) {
+                return `<div style="margin:10px 0; text-align:center;">
+                    <img src="${imageUrl}" style="max-width:90%; max-height:220px; object-fit:contain; border:1px solid #999; border-radius:4px; padding:4px; background:#fff; display:inline-block;" alt="Question Figure">
+                </div>`;
+            }
+            return `<div class="q-image-wrap">
+                <img src="${imageUrl}" alt="Question Figure" onerror="this.closest('.q-image-wrap').style.display='none'">
+                <span class="q-image-caption"><i class="fa-solid fa-image"></i> Figure</span>
+            </div>`;
+        }
+
+        // Cart Actions (Examin8 Logic)
+        function addToCart(id) {
+            const question = questionDatabase.find(q => q.id === id);
+            if (question && !selectedQuestions.some(sq => sq.id === id)) {
+                selectedQuestions.push(question);
+                updateCartUI();
+                renderQuestionsList();
+            }
+        }
+
+        function removeFromCart(id) {
+            selectedQuestions = selectedQuestions.filter(q => q.id !== id);
+            updateCartUI();
+            renderQuestionsList();
+        }
+
+        function clearCart() {
+            selectedQuestions = [];
+            updateCartUI();
+            renderQuestionsList();
+        }
+
+        function moveItem(index, direction) {
+            const newIndex = index + direction;
+            if (newIndex >= 0 && newIndex < selectedQuestions.length) {
+                const temp = selectedQuestions[index];
+                selectedQuestions[index] = selectedQuestions[newIndex];
+                selectedQuestions[newIndex] = temp;
+                updateCartUI();
+            }
+        }
+
+        // Refresh Cart UI across Desktop & Mobile
+        function updateCartUI() {
+            const listDesktop = document.getElementById('cartList');
+            const listMobile = document.getElementById('mobileCartList');
+            
+            let htmlContent = '';
+
+            if (selectedQuestions.length === 0) {
+                htmlContent = '<p class="text-muted" style="text-align: center; margin-top: 30px; font-size: 0.8rem;">Cart is empty. Add questions.</p>';
+            } else {
+                selectedQuestions.forEach((q, index) => {
+                    htmlContent += `
+                        <div class="cart-item">
+                            <div class="cart-item-arrows">
+                                <button onclick="moveItem(${index}, -1)" class="cart-arrow-btn" ${index === 0 ? 'disabled' : ''}><i class="fa-solid fa-chevron-up"></i></button>
+                                <button onclick="moveItem(${index}, 1)" class="cart-arrow-btn" ${index === selectedQuestions.length - 1 ? 'disabled' : ''}><i class="fa-solid fa-chevron-down"></i></button>
+                            </div>
+                            <div class="cart-item-title">${index + 1}. ${q.text.replace(/```[\s\S]*?```/g, '[Code]')}</div>
+                            <span style="color:var(--sr-secondary); font-weight:600; font-size:0.75rem;">${q.marks}m</span>
+                            <button onclick="removeFromCart('${q.id}')" style="background:none; border:none; color:var(--danger-color); cursor:pointer; font-size:0.9rem;"><i class="fa-solid fa-xmark"></i></button>
+                        </div>
+                    `;
+                });
+            }
+
+            if (listDesktop) listDesktop.innerHTML = htmlContent;
+            if (listMobile) listMobile.innerHTML = htmlContent;
+
+            const totalMarks = selectedQuestions.reduce((sum, q) => sum + q.marks, 0);
+
+            // Desktop Cart counters
+            document.getElementById('cartCount').innerText = selectedQuestions.length;
+            document.getElementById('cartMarks').innerText = `${totalMarks} pt`;
+
+            // Mobile Cart counters
+            document.getElementById('mobileCartCount').innerText = selectedQuestions.length;
+            document.getElementById('mobileCartMarks').innerText = `${totalMarks} pt`;
+            document.getElementById('mobileCartDrawerCount').innerText = selectedQuestions.length;
+            document.getElementById('mobileCartDrawerMarks').innerText = `${totalMarks} pt`;
+        }
+
+        function toggleMobileCartDrawer(show) {
+            const drawer = document.getElementById('mobileCartDrawer');
+            if (show) drawer.classList.add('active');
+            else drawer.classList.remove('active');
+        }
+
+        // Examin8 Auto Pick Execution
+        function executeExamin8AutoPick() {
+            const mcqCount = parseInt(document.getElementById('autoMcqCount').value) || 0;
+            const shortCount = parseInt(document.getElementById('autoShortCount').value) || 0;
+            const longCount = parseInt(document.getElementById('autoLongCount').value) || 0;
+
+            const available = questionDatabase.filter(q => {
+                if (q.subject !== selectedSubject) return false;
+                if (selectedChapters.length > 0 && !selectedChapters.includes(q.chapter)) return false;
+                return true;
+            });
+
+            const mcqs = available.filter(q => q.type === 'mcq');
+            const shortQ = available.filter(q => q.type === 'subjective' && q.marks <= 3);
+            const longQ = available.filter(q => q.type === 'subjective' && q.marks > 3);
+
+            let picked = [];
+
+            // Shuffle & pick
+            picked.push(...mcqs.sort(() => 0.5 - Math.random()).slice(0, mcqCount));
+            picked.push(...shortQ.sort(() => 0.5 - Math.random()).slice(0, shortCount));
+            picked.push(...longQ.sort(() => 0.5 - Math.random()).slice(0, longCount));
+
+            if (picked.length === 0) {
+                alert("No matching questions found in selected chapters for auto generation.");
+                return;
+            }
+
+            selectedQuestions = picked;
+            updateCartUI();
+            alert(`Examin8 Auto-Generator successfully added ${picked.length} questions to your cart!`);
+            
+            // Switch back to manual picker tab to view cart
+            switchWorkbenchMode('manual', document.querySelectorAll('.workbench-tab')[0]);
+        }
+
+        // Custom Question Creator Form
+        function toggleCustomOptionsUI() {
+            const type = document.getElementById('customQType').value;
+            document.getElementById('customMcqOptionsGroup').style.display = type === 'mcq' ? 'block' : 'none';
+        }
+
+        function saveCustomQuestionToCart() {
+            const text = document.getElementById('customQText').value.trim();
+            const type = document.getElementById('customQType').value;
+            const marks = parseInt(document.getElementById('customQMarks').value) || 1;
+            const diff = document.getElementById('customQDiff').value;
+            const solution = document.getElementById('customQSolution').value.trim();
+            const imageUrl = _attachedImageDataUrl || null;
+
+            if (!text) {
+                alert("Please enter the question text.");
+                return;
+            }
+
+            let options = [];
+            let correctOpt = -1;
+
+            if (type === 'mcq') {
+                options = [
+                    document.getElementById('customOpt0').value.trim() || "Option A",
+                    document.getElementById('customOpt1').value.trim() || "Option B",
+                    document.getElementById('customOpt2').value.trim() || "Option C",
+                    document.getElementById('customOpt3').value.trim() || "Option D",
+                ];
+                correctOpt = parseInt(document.getElementById('customCorrectOpt').value);
+            }
+
+            const newQ = {
+                id: "custom_" + Date.now(),
+                subject: selectedSubject,
+                chapter: selectedChapters[0] || "General Custom",
+                topic: "Custom Teacher Entry",
+                difficulty: diff,
+                type: type,
+                marks: marks,
+                text: text,
+                options: options,
+                correctAnswer: correctOpt,
+                solution: solution,
+                imageUrl: imageUrl || null
+            };
+
+            questionDatabase.push(newQ);
+            selectedQuestions.push(newQ);
+            updateCartUI();
+            renderQuestionsList();
+
+            // Reset form
+            document.getElementById('customQText').value = '';
+            document.getElementById('customQSolution').value = '';
+            clearAttachedImage();
+
+            alert("Custom question added to paper!");
+            switchWorkbenchMode('manual', document.querySelectorAll('.workbench-tab')[0]);
+        }
+
+        // Knowledgeboat Live Importer Logic (Upgraded)
+        let kbExtractedQuestions = []; // Temp staging area before adding to cart
+
+        async function parseKnowledgeboatImport(payloadOverride) {
+            const resultDiv = document.getElementById('kbImportResult');
+            const progressDiv = document.getElementById('kbImportProgress');
+            const progressText = document.getElementById('kbProgressText');
+            const previewSection = document.getElementById('kbPreviewSection');
+            const btn = document.getElementById('kbExtractBtn');
+
+            resultDiv.style.display = 'none';
+            previewSection.style.display = 'none';
+            kbExtractedQuestions = [];
+
+            // Check if we have a direct payload (from bookmarklet)
+            if (payloadOverride && payloadOverride.questions) {
+                kbExtractedQuestions = payloadOverride.questions.map((q, i) => ({
+                    id: 'kb_live_' + Date.now() + '_' + i,
+                    subject: selectedSubject || 'java',
+                    chapter: payloadOverride.chapter || selectedChapters[0] || 'Knowledgeboat Import',
+                    topic: q.section || 'Extracted Q',
+                    difficulty: 'Medium',
+                    type: q.type === 'mcq' ? 'mcq' : 'subjective',
+                    marks: q.type === 'mcq' ? 1 : (q.type === 'program' ? 5 : 2),
+                    text: q.text,
+                    options: q.options || undefined,
+                    correctAnswer: undefined,
+                    solution: q.answer || '',
+                    imageUrl: q.imageUrl || null
+                }));
+                renderKbPreview(payloadOverride.chapter || 'Bookmarklet Import', payloadOverride.course || '');
+                return;
+            }
+
+            const text = document.getElementById('kbInputText').value.trim();
+            if (!text) {
+                alert('Please paste a Knowledgeboat URL or article text.');
+                return;
+            }
+
+            // Detect if input is a URL
+            if (text.startsWith('http://') || text.startsWith('https://')) {
+                if (!text.includes('knowledgeboat.com')) {
+                    alert('Please enter a valid Knowledgeboat URL.');
+                    return;
+                }
+                // Attempt direct fetch (works server-side; browser may get CORS'd)
+                progressDiv.style.display = 'block';
+                progressText.textContent = 'Fetching Knowledgeboat page...';
+                btn.disabled = true;
+
+                try {
+                    progressText.textContent = 'Trying direct fetch...';
+                    const resp = await fetch(text, {
+                        headers: { 'User-Agent': 'Mozilla/5.0' },
+                        mode: 'cors'
+                    });
+                    if (!resp.ok) throw new Error('Status ' + resp.status);
+                    const html = await resp.text();
+                    progressText.textContent = 'Parsing page data...';
+                    const parsed = parseKbHtml(html);
+                        if (parsed.length > 0) {
+                            kbExtractedQuestions = await convertKbImagesToBase64(parsed);
+                            renderKbPreview('URL Import', text);
+                            progressDiv.style.display = 'none';
+                            return;
+                        }
+                } catch (directErr) {
+                    // Direct fetch failed (CORS), try allorigins proxy
+                    try {
+                        progressText.textContent = 'Direct fetch blocked by CORS. Trying proxy...';
+                        const proxyUrl = 'https://api.allorigins.win/raw?url=' + encodeURIComponent(text);
+                        const proxyResp = await fetch(proxyUrl);
+                        if (proxyResp.ok) {
+                            const html = await proxyResp.text();
+                            progressText.textContent = 'Parsing proxied page...';
+                            const parsed = parseKbHtml(html);
+                            if (parsed.length > 0) {
+                                kbExtractedQuestions = parsed;
+                                renderKbPreview('URL Import (via proxy)', text);
+                                progressDiv.style.display = 'none';
+                                return;
+                            }
+                        }
+                    } catch (proxyErr) { /* fallthrough */ }
+                }
+
+                progressDiv.style.display = 'none';
+                btn.disabled = false;
+                resultDiv.style.display = 'block';
+                resultDiv.innerHTML = `<div style="padding:12px; background:rgba(245,130,32,0.1); border:1px solid rgba(245,130,32,0.3); border-radius:var(--radius-md);">
+                    <p style="color:#F58220; font-weight:600; margin-bottom:6px;"><i class="fa-solid fa-triangle-exclamation"></i> URL fetch blocked by CORS / Cloudflare</p>
+                    <p style="color:var(--sr-muted); font-size:0.82rem;">Knowledgeboat blocks automated requests from browsers. Use the <a href="kb-bookmarklet.html" target="_blank" style="color:#10B981; text-decoration:underline;">Bookmarklet</a> instead — it works directly on the KB page and sends questions here automatically.</p>
+                    <p style="color:var(--sr-muted); font-size:0.82rem; margin-top:4px;">Or: open the page, <strong>select all text (Ctrl+A)</strong>, copy (Ctrl+C), and paste it in the box above.</p>
+                </div>`;
+                btn.disabled = false;
+                return;
+            }
+
+            // Input is pasted text — use regex parser
+            const textQuestions = parseKbPastedText(text);
+            if (textQuestions.length > 0) {
+                kbExtractedQuestions = textQuestions;
+                renderKbPreview('Pasted Text Import', '');
+            } else {
+                resultDiv.style.display = 'block';
+                resultDiv.innerHTML = `<p style="color:#F58220;"><i class="fa-solid fa-triangle-exclamation"></i> Could not detect question patterns. Try copying the entire page text (Ctrl+A → Ctrl+C) from Knowledgeboat, or use the Bookmarklet.</p>`;
+            }
+            btn.disabled = false;
+        }
+
+        // Parse __NEXT_DATA__ from raw HTML
+        function parseKbHtml(html) {
+            const ndIdx = html.indexOf('__NEXT_DATA__');
+            if (ndIdx === -1) return [];
+            const start = html.indexOf('>', ndIdx) + 1;
+            const end = html.indexOf('<' + '/script>', start);
+            if (end === -1) return [];
+
+            try {
+                const data = JSON.parse(html.substring(start, end));
+                const la = data.props?.initialState?.courseCockpit?.lessonAssets;
+                if (!la || !la.narration) return [];
+                return parseKbNarration(la.narration, la.title || 'KB Import');
+            } catch (e) { return []; }
+        }
+
+        // Parse the narration HTML (from __NEXT_DATA__) into question objects
+        function parseKbNarration(narrationHtml, chapterTitle) {
+            let html = narrationHtml || '';
+            html = html.replace(/<script[\s\S]*?<\/script>/gi, '').replace(/<style[\s\S]*?<\/style>/gi, '');
+
+            let sections = html.split(/(?=<h2[\s>])/i);
+            let questions = [];
+
+            for (let secHtml of sections) {
+                let secTitleMatch = secHtml.match(/<h2[^>]*>([\s\S]*?)<\/h2>/i);
+                let secTitle = secTitleMatch ? secTitleMatch[1].replace(/<[^>]+>/g, '').trim() : 'General';
+                if (secTitle.includes('KnowledgeBoat') || secTitle.includes('Solutions')) secTitle = 'General';
+
+                let qSplits = secHtml.split(/(?=<h[34][\s>]|<p[^>]*>\s*<strong[^>]*>\s*(?:Question|Q\d+|\d+[\.\)]))/i);
+
+                for (let i = 1; i < qSplits.length; i++) {
+                    let qChunk = qSplits[i];
+
+                    let headerMatch = qChunk.match(/<(?:h[34]|p)[^>]*>([\s\S]*?)<\/(?:h[34]|p)>/i);
+                    if (!headerMatch) continue;
+                    let headerText = headerMatch[1].replace(/<[^>]+>/g, '').trim();
+                    if (!headerText.match(/^(Question|Q\d+|\d+[\.\)])/i) && !qChunk.includes('user-content-question-')) continue;
+
+                    let parts = qChunk.split(/<p>\s*<em[^>]*>\s*<strong[^>]*>\s*(?:Answer|Solution|Ans)\b[\s\S]*?<\/p>|<p>\s*<strong[^>]*>\s*(?:Answer|Solution|Ans)\b[\s\S]*?<\/p>|<p>\s*(?:Answer|Solution|Ans)\b[\s\S]*?<\/p>|(?:Answer|Solution|Ans):/i);
+                    let qHtml = parts[0] || '';
+                    let aHtml = parts.slice(1).join('\n') || '';
+
+                    let rawQText = qHtml.replace(/<h[34][^>]*>[\s\S]*?<\/h[34]>/i, '');
+
+                    let options = [];
+                    let olMatch = rawQText.match(/<ol[^>]*>([\s\S]*?)<\/ol>/i) || rawQText.match(/<ul[^>]*>([\s\S]*?)<\/ul>/i);
+                    if (olMatch) {
+                        let liMatches = olMatch[1].match(/<li[^>]*>([\s\S]*?)<\/li>/gi);
+                        if (liMatches) {
+                            for (let l = 0; l < liMatches.length; l++) {
+                                options.push(liMatches[l].replace(/<[^>]+>/g, '').trim());
+                            }
+                        }
+                    }
+
+                    let qText = rawQText.replace(/<ol[\s\S]*?<\/ol>/gi, '').replace(/<ul[\s\S]*?<\/ul>/gi, '').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
+                    let aText = aHtml.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
+
+                    if (!qText && options.length === 0) qText = headerText;
+                    let qType = options.length > 0 ? 'mcq' : (qText.includes('...') || qText.includes('___') ? 'fill-in' : (/write a (program|method|class)|design a class/i.test(qText) ? 'program' : 'subjective'));
+
+                    // Extract first image from question HTML (diagrams, figures)
+                    let imageUrl = null;
+                    const imgMatch = qChunk.match(/<img[^>]+src=["']([^"']+)["']/i);
+                    if (imgMatch) {
+                        imageUrl = imgMatch[1];
+                        // Make absolute if relative
+                        if (imageUrl.startsWith('/')) imageUrl = 'https://www.knowledgeboat.com' + imageUrl;
+                    }
+
+                    questions.push({
+                        id: 'kb_live_' + Date.now() + '_' + questions.length,
+                        subject: selectedSubject || 'java',
+                        chapter: chapterTitle,
+                        topic: secTitle,
+                        difficulty: 'Medium',
+                        type: qType === 'mcq' ? 'mcq' : 'subjective',
+                        marks: qType === 'mcq' ? 1 : (qType === 'program' ? 5 : 2),
+                        text: qText,
+                        options: options.length > 0 ? options : undefined,
+                        solution: aText,
+                        imageUrl: imageUrl
+                    });
+                }
+            }
+            return questions;
+        }
+
+        // Fetch an external image via proxy and convert to base64 data URL
+        // so it embeds in PDFs without hotlink/CORS issues
+        async function fetchImageAsBase64(url) {
+            if (!url) return null;
+            // Already a data URL
+            if (url.startsWith('data:')) return url;
+            try {
+                const proxyUrl = 'https://api.allorigins.win/raw?url=' + encodeURIComponent(url);
+                const resp = await fetch(proxyUrl, { cache: 'force-cache' });
+                if (!resp.ok) throw new Error('HTTP ' + resp.status);
+                const blob = await resp.blob();
+                return await new Promise((resolve, reject) => {
+                    const reader = new FileReader();
+                    reader.onload = e => resolve(e.target.result);
+                    reader.onerror = reject;
+                    reader.readAsDataURL(blob);
+                });
+            } catch (e) {
+                console.warn('Image fetch failed:', url, e);
+                return url; // fallback to original url
+            }
+        }
+
+        // After KB import, convert all question image URLs to base64
+        async function convertKbImagesToBase64(questions) {
+            const withImages = questions.filter(q => q.imageUrl);
+            if (withImages.length === 0) return questions;
+
+            const progressText = document.getElementById('kbProgressText');
+            const progressDiv = document.getElementById('kbImportProgress');
+            progressDiv.style.display = 'block';
+            progressText.textContent = `Converting ${withImages.length} diagram image(s) to embedded format...`;
+
+            await Promise.all(withImages.map(async q => {
+                q.imageUrl = await fetchImageAsBase64(q.imageUrl);
+            }));
+
+            progressDiv.style.display = 'none';
+            return questions;
+        }
+
+        // Legacy: Parse plain text (copy-pasted from browser)
+        function parseKbPastedText(text) {
+            let questions = [];
+            const lines = text.split('\n');
+            let currentQ = null;
+            let count = 0;
+
+            for (let i = 0; i < lines.length; i++) {
+                const line = lines[i].trim();
+                if (line.match(/^(Question\s*\d+|Q\d+[.:]|\d+[.)][^0-9])/i)) {
+                    if (currentQ) { questions.push(currentQ); count++; }
+                    currentQ = {
+                        id: 'kb_txt_' + Date.now() + '_' + count,
+                        subject: selectedSubject || 'java',
+                        chapter: selectedChapters[0] || 'Knowledgeboat Import',
+                        topic: 'Pasted Text Q',
+                        difficulty: 'Medium',
+                        type: 'subjective',
+                        marks: 2,
+                        text: line.replace(/^(Question\s*\d+|Q\d+[.:]|\d+[.)])\s*/i, ''),
+                        solution: ''
+                    };
+                } else if (currentQ) {
+                    if (line.toLowerCase().startsWith('answer:') || line.toLowerCase().startsWith('solution:') || line.toLowerCase() === 'answer') {
+                        currentQ._inAnswer = true;
+                        const rest = line.replace(/^(Answer|Solution):?\s*/i, '');
+                        if (rest) currentQ.solution += rest;
+                    } else if (currentQ._inAnswer) {
+                        currentQ.solution += (currentQ.solution ? '\n' : '') + line;
+                    } else {
+                        currentQ.text += '\n' + line;
+                    }
+                }
+            }
+            if (currentQ) { delete currentQ._inAnswer; questions.push(currentQ); }
+            return questions;
+        }
+
+        // Render extracted questions preview with checkboxes
+        function renderKbPreview(sourceLabel, sourceDetail) {
+            const previewSection = document.getElementById('kbPreviewSection');
+            const previewList = document.getElementById('kbPreviewList');
+            const resultDiv = document.getElementById('kbImportResult');
+            const btn = document.getElementById('kbExtractBtn');
+            if (btn) btn.disabled = false;
+
+            resultDiv.style.display = 'block';
+            resultDiv.innerHTML = `<div style="padding:10px 14px; background:rgba(16,185,129,0.1); border:1px solid rgba(16,185,129,0.3); border-radius:var(--radius-md); display:flex; align-items:center; gap:8px;">
+                <i class="fa-solid fa-circle-check" style="color:#10B981; font-size:1.1rem;"></i>
+                <div>
+                    <p style="color:#10B981; font-weight:700; margin:0;">Extracted ${kbExtractedQuestions.length} questions</p>
+                    <p style="color:var(--sr-muted); font-size:0.78rem; margin:0;">${sourceLabel}${sourceDetail ? ' — ' + sourceDetail : ''}</p>
+                </div>
+            </div>`;
+
+            previewList.innerHTML = '';
+            kbExtractedQuestions.forEach((q, idx) => {
+                const typeBadge = q.type === 'mcq' ? '<span style="background:rgba(56,189,248,0.15); color:#38BDF8; padding:2px 6px; border-radius:4px; font-size:0.68rem; font-weight:600;">MCQ</span>'
+                    : q.type === 'program' ? '<span style="background:rgba(168,139,250,0.15); color:#A78BFA; padding:2px 6px; border-radius:4px; font-size:0.68rem; font-weight:600;">Program</span>'
+                    : '<span style="background:rgba(245,130,32,0.15); color:#F58220; padding:2px 6px; border-radius:4px; font-size:0.68rem; font-weight:600;">Subjective</span>';
+
+                const preview = q.text.length > 120 ? q.text.substring(0, 120) + '...' : q.text;
+                const card = document.createElement('label');
+                card.style.cssText = 'display:flex; gap:10px; align-items:flex-start; padding:10px 12px; background:var(--sr-bg); border:1px solid var(--sr-border); border-radius:var(--radius-md); cursor:pointer; transition:border-color 0.2s;';
+                card.innerHTML = `
+                    <input type="checkbox" checked data-kb-idx="${idx}" style="margin-top:3px; accent-color:#10B981;">
+                    <div style="flex:1; min-width:0;">
+                        <div style="display:flex; gap:6px; align-items:center; margin-bottom:4px;">
+                            <span style="color:var(--sr-muted); font-size:0.72rem; font-weight:600;">Q${q.id ? (idx+1) : idx}</span>
+                            ${typeBadge}
+                            <span style="color:var(--sr-muted); font-size:0.68rem;">${q.marks}pt</span>
+                            ${q.topic ? '<span style="color:var(--sr-muted); font-size:0.68rem;">· ' + q.topic + '</span>' : ''}
+                        </div>
+                        <p style="color:var(--sr-text); font-size:0.82rem; margin:0; white-space:pre-wrap; word-break:break-word;">${preview.replace(/</g, '&lt;').replace(/>/g, '&gt;')}</p>
+                        ${q.solution ? '<p style="color:var(--sr-muted); font-size:0.72rem; margin-top:4px;"><i class="fa-solid fa-check-circle" style="color:#10B981;"></i> Solution available</p>' : ''}
+                    </div>
+                `;
+                previewList.appendChild(card);
+            });
+
+            previewSection.style.display = 'block';
+        }
+
+        function kbSelectAll() {
+            document.querySelectorAll('#kbPreviewList input[type="checkbox"]').forEach(cb => cb.checked = true);
+        }
+
+        function kbAddSelectedToCart() {
+            const checkboxes = document.querySelectorAll('#kbPreviewList input[type="checkbox"]:checked');
+            let added = 0;
+            checkboxes.forEach(cb => {
+                const idx = parseInt(cb.dataset.kbIdx);
+                const q = kbExtractedQuestions[idx];
+                if (q && !selectedQuestions.find(sq => sq.id === q.id)) {
+                    questionDatabase.push(q);
+                    selectedQuestions.push(q);
+                    added++;
+                }
+            });
+            if (added > 0) {
+                updateCartUI();
+                renderQuestionsList();
+                const resultDiv = document.getElementById('kbImportResult');
+                resultDiv.innerHTML = `<p style="color:#10B981; font-weight:700;"><i class="fa-solid fa-circle-check"></i> Added ${added} questions to cart! Total: ${selectedQuestions.length} questions.</p>`;
+            } else {
+                alert('No new questions selected, or all selected questions are already in the cart.');
+            }
+        }
+
+        // Smart Clipboard (Ctrl+V) Global Handler
+        document.addEventListener('paste', async (e) => {
+            // Check if user is in generator workbench
+            const modeCustom = document.getElementById('modeCustom');
+            const modeKb = document.getElementById('modeKbImport');
+            const isCustomActive = modeCustom && modeCustom.style.display !== 'none';
+            const isKbActive = modeKb && modeKb.style.display !== 'none';
+
+            if (!isCustomActive && !isKbActive) return;
+
+            const items = (e.clipboardData || e.originalEvent.clipboardData).items;
+            let imageHandled = false;
+
+            for (let item of items) {
+                if (item.type.indexOf('image') !== -1) {
+                    const file = item.getAsFile();
+                    if (file) {
+                        handleImageFile(file);
+                        imageHandled = true;
+                        break;
+                    }
+                }
+            }
+
+            // If HTML was pasted from Knowledgeboat / web page
+            if (!imageHandled && e.clipboardData.types.includes('text/html')) {
+                const html = e.clipboardData.getData('text/html');
+                const imgMatch = html.match(/<img[^>]+src=["']([^"']+)["']/i);
+                if (imgMatch && imgMatch[1]) {
+                    let imgUrl = imgMatch[1];
+                    if (imgUrl.startsWith('/')) imgUrl = 'https://www.knowledgeboat.com' + imgUrl;
+                    const base64 = await fetchImageAsBase64(imgUrl);
+                    if (base64) {
+                        _attachedImageDataUrl = base64;
+                        showAttachedImagePreview(base64);
+                    }
+                }
+            }
+        });
+
+        // Preloaded Knowledgeboat Chapter Loader
+        function loadPreloadedKbChapter() {
+            const key = document.getElementById('kbPreloadedSelect').value;
+            let targetChapter = '';
+            let targetSubject = '';
+
+            switch (key) {
+                case 'math_similarity':
+                    targetSubject = 'maths10';
+                    targetChapter = 'Similarity (Triangles)';
+                    break;
+                case 'math_gst':
+                    targetSubject = 'maths10';
+                    targetChapter = 'Goods & Services Tax (GST)';
+                    break;
+                case 'math_inequations':
+                    targetSubject = 'maths10';
+                    targetChapter = 'Linear Inequations';
+                    break;
+                case 'math_quadratic':
+                    targetSubject = 'maths10';
+                    targetChapter = 'Quadratic Equations';
+                    break;
+                case 'math_matrices':
+                    targetSubject = 'maths10';
+                    targetChapter = 'Matrices';
+                    break;
+                case 'java_string':
+                    targetSubject = 'java';
+                    targetChapter = 'String Handling';
+                    break;
+                case 'java_loops':
+                    targetSubject = 'java';
+                    targetChapter = 'Iterative Constructs in Java';
+                    break;
+                case 'physics_force':
+                    targetSubject = 'physics';
+                    targetChapter = 'Force';
+                    break;
+            }
+
+            const chapterQuestions = questionDatabase.filter(q => q.chapter === targetChapter);
+            if (chapterQuestions.length === 0) {
+                alert('No preloaded questions found for this chapter.');
+                return;
+            }
+
+            let added = 0;
+            chapterQuestions.forEach(q => {
+                if (!selectedQuestions.some(sq => sq.id === q.id)) {
+                    selectedQuestions.push(q);
+                    added++;
+                }
+            });
+
+            selectedSubject = targetSubject;
+            if (!selectedChapters.includes(targetChapter)) selectedChapters.push(targetChapter);
+
+            updateCartUI();
+            renderQuestionsList();
+
+            alert(`✅ Added ${added} Knowledgeboat questions from '${targetChapter}' directly to your cart!`);
+            // Switch to manual picker to view
+            switchWorkbenchMode('manual', document.querySelectorAll('.workbench-tab')[0]);
+        }
+
+        // Checkout Modals & Paper Setup
+        function openCheckoutModal() {
+            if (selectedQuestions.length === 0) {
+                alert("Please add questions to the cart first.");
+                return;
+            }
+
+            let subjectObj = subjectCatalog.find(s => s.id === selectedSubject);
+            let subjectLabel = subjectObj ? subjectObj.title : 'General Practice Test';
+
+            document.getElementById('checkoutSubject').value = subjectLabel;
+            document.getElementById('checkoutTitle').value = `${subjectLabel} Test Paper`;
+
+            openModal('checkoutModal');
+        }
+
+        function openModal(id) {
+            document.getElementById(id).classList.add('active');
+        }
+
+        function closeModal(id) {
+            document.getElementById(id).classList.remove('active');
+        }
+
+        async function loadActiveBatches() {
+            const select = document.getElementById('checkoutBatch');
+            try {
+                const snapshot = await db.collection('batches').get();
+                snapshot.forEach(doc => {
+                    const data = doc.data();
+                    select.innerHTML += `<option value="${doc.id}">${data.name} (Grade ${data.class})</option>`;
+                });
+            } catch (e) {}
+        }
+
+        // Examin8 PDF Print Engine (Student Question Sheet + Teacher Solution Key)
+        async function checkoutPrint() {
+            closeModal('checkoutModal');
+
+            const title = document.getElementById('checkoutTitle').value;
+            const institute = document.getElementById('checkoutInstitute').value;
+            const duration = document.getElementById('checkoutDuration').value;
+            const subject = document.getElementById('checkoutSubject').value;
+            const instructions = document.getElementById('checkoutInstructions').value;
+            const watermark = document.getElementById('checkoutWatermark').value;
+            const includeAnswers = document.getElementById('chkIncludeAnswers').checked;
+            const totalMarks = selectedQuestions.reduce((sum, q) => sum + q.marks, 0);
+
+            const printContainer = document.getElementById('printPaperContainer');
+            
+            // Pre-flight check: ensure ALL question images are converted to Base64 so PDF printing NEVER fails
+            const questionsNeedingConvert = selectedQuestions.filter(q => q.imageUrl && q.imageUrl.startsWith('http'));
+            if (questionsNeedingConvert.length > 0) {
+                console.log(`Pre-converting ${questionsNeedingConvert.length} image(s) to embedded Base64 before print...`);
+                await Promise.all(selectedQuestions.map(async q => {
+                    if (q.imageUrl && q.imageUrl.startsWith('http')) {
+                        const b64 = await fetchImageAsBase64(q.imageUrl);
+                        if (b64) q.imageUrl = b64;
+                    }
+                }));
+            }
+            
+            // Student Question Paper
+            let html = `
+                <div class="print-page">
+                    ${watermark ? `<div class="print-watermark">${watermark}</div>` : ''}
+                    <div class="print-header">
+                        <h1>${institute}</h1>
+                        <h2>${title}</h2>
+                        <p style="font-weight: bold; font-size: 11pt; margin: 4px 0;">Subject: ${subject}</p>
+                        <div class="print-meta-grid">
+                            <div><strong>Max Marks:</strong> ${totalMarks} Marks</div>
+                            <div style="text-align: right;"><strong>Duration:</strong> ${duration} Minutes</div>
+                        </div>
+                    </div>
+
+                    <div class="print-instructions">
+                        <strong>General Instructions:</strong><br>
+                        ${instructions.replace(/\n/g, '<br>')}
+                    </div>
+
+                    <div class="print-meta-grid" style="border: none; padding-top: 0; margin-bottom: 20px;">
+                        <div><strong>Student Name:</strong> ___________________________________</div>
+                        <div style="text-align: right;"><strong>Roll No:</strong> ______________</div>
+                    </div>
+
+                    <div class="print-questions-body">
+            `;
+
+            selectedQuestions.forEach((q, index) => {
+                // Format question text: code blocks and escape
+                const formattedText = q.text
+                    .replace(/```(java|python|html|cpp|\w+)?\n([\s\S]*?)```/g,
+                        (m, lang, code) => `<pre style="font-family:monospace; font-size:9pt; background:#F4F4F4; border:1px solid #DDD; padding:6px 10px; border-radius:3px; margin:6px 0; white-space:pre-wrap;">${code.replace(/</g,'&lt;').replace(/>/g,'&gt;')}</pre>`
+                    );
+
+                let bodyHtml = '';
+                if (q.type === 'mcq' && q.options) {
+                    bodyHtml = `
+                        <div class="print-q-options">
+                            <div>A) ${q.options[0]}</div>
+                            <div>B) ${q.options[1]}</div>
+                            <div>C) ${q.options[2]}</div>
+                            <div>D) ${q.options[3]}</div>
+                        </div>
+                    `;
+                } else {
+                    bodyHtml = `<div class="print-q-space"></div>`;
+                }
+
+                const imgHtml = buildImageHtml(q.imageUrl || '', true);
+
+                html += `
+                    <div class="print-question-item">
+                        <div class="print-q-top">
+                            <span>Q${index + 1}. ${formattedText}</span>
+                            <span>[${q.marks} Mark(s)]</span>
+                        </div>
+                        ${imgHtml}
+                        ${bodyHtml}
+                    </div>
+                `;
+            });
+
+            html += `</div></div>`; // end student page
+
+            // Teacher Solution & Answer Key Page
+            if (includeAnswers) {
+                html += `
+                    <div class="print-page answer-key-section">
+                        <div class="print-header">
+                            <h1>${institute}</h1>
+                            <h2>TEACHER ANSWER KEY &amp; DETAILED SOLUTIONS</h2>
+                            <p style="font-size: 11pt; font-weight:bold;">Paper: ${title} | Subject: ${subject}</p>
+                        </div>
+                `;
+
+                selectedQuestions.forEach((q, index) => {
+                    let ansText = '';
+                    if (q.type === 'mcq' && q.options && q.correctAnswer !== undefined) {
+                        const optChar = String.fromCharCode(65 + q.correctAnswer);
+                        ansText = `<strong>Correct Option: (${optChar}) ${q.options[q.correctAnswer]}</strong>`;
+                    }
+                    let solText = q.solution
+                        ? `<div style="margin-top:4px;"><em>Explanation:</em> ${q.solution}</div>`
+                        : '';
+                    const imgHtml = buildImageHtml(q.imageUrl || '', true);
+
+                    html += `
+                        <div style="margin-bottom:14px; padding-bottom:10px; border-bottom:1px solid #EEE;">
+                            <div style="font-weight:bold; font-size:10.5pt;">Q${index + 1}. ${q.text}</div>
+                            ${imgHtml}
+                            <div style="color:#000; margin-top:4px;">${ansText}</div>
+                            ${solText}
+                        </div>
+                    `;
+                });
+
+                html += `</div>`;
+            }
+
+            printContainer.innerHTML = html;
+
+            // Render LaTeX in print container before printing
+            if (typeof renderMathInElement === 'function') {
+                renderMathInElement(printContainer, {
+                    delimiters: [
+                        { left: '$$', right: '$$', display: true },
+                        { left: '$',  right: '$',  display: false },
+                        { left: '\\(', right: '\\)', display: false },
+                        { left: '\\[', right: '\\]', display: true }
+                    ],
+                    throwOnError: false
+                });
+                // Small delay for KaTeX to fully render before print dialog
+                setTimeout(() => window.print(), 300);
+            } else {
+                window.print();
+            }
+        }
+
+        // Firebase Publish Form Handler
+        document.getElementById('checkoutForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+
+            const title = document.getElementById('checkoutTitle').value.trim();
+            const duration = parseInt(document.getElementById('checkoutDuration').value) || 60;
+            const subject = document.getElementById('checkoutSubject').value;
+            const totalMarks = selectedQuestions.reduce((sum, q) => sum + q.marks, 0);
+            const batchId = document.getElementById('checkoutBatch').value;
+
+            const btn = document.getElementById('btnPublishTest');
+            btn.disabled = true;
+            btn.innerText = "Publishing...";
+
+            try {
+                const test = {
+                    title: title,
+                    subject: subject,
+                    duration: duration,
+                    marks: totalMarks,
+                    questionCount: selectedQuestions.length,
+                    status: "upcoming",
+                    batchIds: batchId ? [batchId] : [],
+                    createdAt: firebase.firestore.FieldValue.serverTimestamp()
+                };
+
+                const testRef = await db.collection('tests').add(test);
+
+                const batch = db.batch();
+                selectedQuestions.forEach((q, idx) => {
+                    const qRef = testRef.collection('questions').doc();
+                    batch.set(qRef, {
+                        text: q.text,
+                        type: q.type,
+                        options: q.options || [],
+                        correctAnswer: q.correctAnswer !== undefined ? q.correctAnswer : -1,
+                        marks: q.marks,
+                        negativeMarks: 0,
+                        order: idx,
+                        solution: q.solution || ""
+                    });
+                });
+
+                await batch.commit();
+
+                alert("Successfully published test paper to Expert Classes Android App!");
+                closeModal('checkoutModal');
+                
+                selectedQuestions = [];
+                selectedChapters = [];
+                prevStep(1);
+
+            } catch (error) {
+                alert("Failed to publish paper: " + error.message);
+            } finally {
+                btn.disabled = false;
+                btn.innerText = "Publish Online";
+            }
+        });
+
+        // Initialize Step 1
+        renderSubjectCards();
+
+        // ============================================
+        // BOOKMARKLET RECEIVER — Check on page load
+        // ============================================
+        (function checkKbBookmarkletImport() {
+            try {
+                let payload = null;
+                const params = new URLSearchParams(window.location.search);
+                const kbParam = params.get('kb_import');
+
+                // Check window.name memory first (Immune to 414 URI Too Long errors!)
+                if (window.name && window.name.includes('"knowledgeboat-bookmarklet"')) {
+                    try {
+                        payload = JSON.parse(window.name);
+                        window.name = ''; // Reset window.name memory after reading
+                    } catch(e) {}
+                }
+
+                // Fallback: Check URL parameter
+                if (!payload && kbParam && kbParam !== 'localStorage' && kbParam !== 'window_name') {
+                    try { payload = JSON.parse(decodeURIComponent(kbParam)); } catch(e) {}
+                }
+
+                // Fallback: check localStorage
+                if (!payload) {
+                    const stored = localStorage.getItem('kb_import_data');
+                    if (stored) {
+                        try { payload = JSON.parse(stored); } catch(e) {}
+                        localStorage.removeItem('kb_import_data');
+                    }
+                }
+
+                if (payload && payload.source === 'knowledgeboat-bookmarklet' && payload.questions && payload.questions.length > 0) {
+                    // Clean URL params without reload
+                    if (kbParam) {
+                        const cleanUrl = window.location.pathname;
+                        history.replaceState(null, '', cleanUrl);
+                    }
+
+                    // Auto-navigate to step 3 KB importer after a small delay
+                    setTimeout(() => {
+                        // Skip to step 3
+                        document.querySelectorAll('.wizard-container').forEach(c => c.style.display = 'none');
+                        document.getElementById('step3').style.display = 'block';
+                        document.querySelectorAll('.step-indicator').forEach((s, i) => {
+                            s.classList.toggle('active', i <= 2);
+                        });
+
+                        // Switch to KB import tab
+                        const kbTab = document.querySelectorAll('.workbench-tab')[3];
+                        if (kbTab) switchWorkbenchMode('kb_import', kbTab);
+
+                        // Feed payload to the parser
+                        parseKnowledgeboatImport(payload);
+
+                        // Show notification
+                        const resultDiv = document.getElementById('kbImportResult');
+                        if (resultDiv) {
+                            resultDiv.style.display = 'block';
+                            resultDiv.innerHTML = `<div style="padding:10px 14px; background:rgba(16,185,129,0.1); border:1px solid rgba(16,185,129,0.3); border-radius:var(--radius-md); display:flex; align-items:center; gap:8px;">
+                                <i class="fa-solid fa-bookmark" style="color:#10B981; font-size:1.1rem;"></i>
+                                <div>
+                                    <p style="color:#10B981; font-weight:700; margin:0;">Bookmarklet Import: ${payload.questions.length} questions from ${payload.chapter || 'Knowledgeboat'}</p>
+                                    <p style="color:var(--sr-muted); font-size:0.78rem; margin:0;">Source: ${payload.course || ''} · Select the questions you want and click "Add to Cart".</p>
+                                </div>
+                            </div>`;
+                        }
+                    }, 500);
+                }
+            } catch(e) { console.warn('KB Bookmarklet receiver error:', e); }
+        })();
+    </script>
+</body>
+</html>

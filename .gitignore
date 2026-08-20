@@ -1,0 +1,36 @@
+*.iml
+.gradle
+/local.properties
+/.idea/caches
+/.idea/libraries
+/.idea/modules.xml
+/.idea/workspace.xml
+/.idea/navEditor.xml
+/.idea/assetWizardSettings.xml
+.DS_Store
+/build
+/captures
+.externalNativeBuild
+.cxx
+local.properties
+
+# Release keystore — NEVER commit this
+*.jks
+*.keystore
+
+# Secrets & credentials — NEVER commit these
+Firebase token.txt
+*.token
+*.secret
+
+# Firebase config — keep off public repos
+google-services.json
+
+# Debug logs
+firebase-debug.log
+*.log
+
+# Audio/media files
+*.wav
+*.mp3
+*.mp4

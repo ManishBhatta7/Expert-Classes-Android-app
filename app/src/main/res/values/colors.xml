@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="deep_blue">#1A3C6E</color>
+    <color name="vibrant_orange">#F58220</color>
+    <color name="light_blue">#2E7BBF</color>
+    <color name="white">#FFFFFF</color>
+    <color name="dark_bg">#0D1B2A</color>
+    <color name="splash_bg">#1A3C6E</color>
+</resources>

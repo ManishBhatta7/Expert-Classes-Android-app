@@ -1,0 +1,16 @@
+<resources>
+    <string name="app_name">Expert Classes</string>
+    <string name="tagline">Learn Today. Lead Tomorrow</string>
+    <string name="institute_name">Expert Classes Rourkela</string>
+    <string name="tab_tests">Tests</string>
+    <string name="tab_study">Study</string>
+    <string name="tab_videos">Videos</string>
+    <string name="tab_progress">Progress</string>
+    <string name="tab_resources">Notice</string>
+    <string name="login_title">Welcome Back</string>
+    <string name="login_subtitle">Sign in to continue learning</string>
+    <string name="email_hint">Email address</string>
+    <string name="password_hint">Password</string>
+    <string name="login_button">Sign In</string>
+    <string name="forgot_password">Forgot Password?</string>
+</resources>
