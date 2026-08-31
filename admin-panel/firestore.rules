@@ -1,0 +1,128 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // -----------------------------------------------
+    // Helper: Check if the authenticated user is an admin
+    // Admin is verified by having a document in the 'admins' collection
+    // -----------------------------------------------
+    function isAdmin() {
+      return request.auth != null && exists(/databases/$(database)/documents/admins/$(request.auth.uid));
+    }
+
+    // -----------------------------------------------
+    // Helper: Check if the user is authenticated
+    // -----------------------------------------------
+    function isLoggedIn() {
+      return request.auth != null;
+    }
+
+    // -----------------------------------------------
+    // Admins collection — only readable by admins themselves
+    // Never writable from client (managed via Firebase Console)
+    // -----------------------------------------------
+    match /admins/{adminId} {
+      allow read: if isLoggedIn() && request.auth.uid == adminId;
+      allow write: if false; // Only manage via Firebase Console
+    }
+
+    // -----------------------------------------------
+    // Batches — public read for authenticated users, admin-only write
+    // -----------------------------------------------
+    match /batches/{batchId} {
+      allow read: if isLoggedIn();
+      allow create, update, delete: if isAdmin();
+    }
+
+    // -----------------------------------------------
+    // Tests — public read for authenticated users, admin-only write
+    // -----------------------------------------------
+    match /tests/{testId} {
+      allow read: if isLoggedIn();
+      allow create, update, delete: if isAdmin();
+
+      // Questions sub-collection
+      match /questions/{questionId} {
+        allow read: if isLoggedIn();
+        allow create, update, delete: if isAdmin();
+      }
+    }
+
+    // -----------------------------------------------
+    // Study Materials — public read, admin-only write
+    // -----------------------------------------------
+    match /study/{materialId} {
+      allow read: if isLoggedIn();
+      allow create, update, delete: if isAdmin();
+    }
+
+    // -----------------------------------------------
+    // Videos — public read, admin-only write
+    // -----------------------------------------------
+    match /videos/{videoId} {
+      allow read: if isLoggedIn();
+      allow create, update, delete: if isAdmin();
+    }
+
+    // -----------------------------------------------
+    // Resources (Notices) — public read, admin-only write
+    // -----------------------------------------------
+    match /resources/{resourceId} {
+      allow read: if isLoggedIn();
+      allow create, update, delete: if isAdmin();
+    }
+
+    // -----------------------------------------------
+    // Users (Student Profiles)
+    // - Admin can read/write all profiles
+    // - Students can read their own profile
+    // - Students can update only their own name and uid fields
+    //   (for OTP phone login profile binding)
+    // -----------------------------------------------
+    match /users/{userId} {
+      allow read: if isAdmin() || (isLoggedIn() && request.auth.uid == userId);
+      allow create, delete: if isAdmin();
+      allow update: if isAdmin() ||
+        (isLoggedIn() && request.auth.uid == userId &&
+         request.resource.data.diff(resource.data).affectedKeys()
+           .hasOnly(['name', 'uid']));
+
+      // Allow querying users collection by phone (for OTP pre-check)
+      allow list: if isAdmin() || isLoggedIn();
+    }
+
+    // -----------------------------------------------
+    // Results (Test Submissions)
+    // - Students can create their own results
+    // - Students can read their own results
+    // - Admin can read/write all results (for grading)
+    // -----------------------------------------------
+    match /results/{resultId} {
+      allow read: if isAdmin() || (isLoggedIn() && resource.data.userId == request.auth.uid);
+      allow create: if isLoggedIn() && request.resource.data.userId == request.auth.uid;
+      allow update: if isAdmin();
+      allow delete: if isAdmin();
+
+      // Allow listing results filtered by userId
+      allow list: if isAdmin() || isLoggedIn();
+    }
+
+    // -----------------------------------------------
+    // Chats — admin can read/write all, students read/write their own
+    // -----------------------------------------------
+    match /chats/{chatId} {
+      allow read, write: if isAdmin() || (isLoggedIn() && request.auth.uid == chatId);
+
+      match /messages/{messageId} {
+        allow read, write: if isAdmin() || (isLoggedIn() && request.auth.uid == chatId);
+      }
+    }
+
+    // -----------------------------------------------
+    // Default: deny everything else
+    // -----------------------------------------------
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
