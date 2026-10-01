@@ -54,15 +54,8 @@ class TvMainActivity : ComponentActivity() {
 
                     if (authState.isAuthenticated) {
                         // Collect live data from the same HomeViewModel used by mobile
-                        val videos        by homeViewModel.videos.collectAsState()
-                        val studyMaterials by homeViewModel.studyMaterials.collectAsState()
-                        val resources     by homeViewModel.resources.collectAsState()
                         val tests         by homeViewModel.tests.collectAsState()
-
                         TvHomeScreen(
-                            videos         = videos,
-                            studyMaterials = studyMaterials,
-                            resources      = resources,
                             tests          = tests,
                         )
                     } else {

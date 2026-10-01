@@ -46,9 +46,9 @@
             <li><a class="nav-item" onclick="showSection('resources')"><i class="fa-solid fa-bullhorn"></i> Notices</a></li>
             <li><a class="nav-item" onclick="showSection('students')"><i class="fa-solid fa-user-graduate"></i> Students</a></li>
             <li><a class="nav-item" onclick="showSection('results')"><i class="fa-solid fa-square-poll-vertical"></i> Grading & Results</a></li>
+            <li><a class="nav-item" onclick="showSection('flashcards')"><i class="fa-solid fa-layer-group"></i> Revision Cards</a></li>
             <li><a class="nav-item" id="nav-chat" onclick="showSection('chat')"><i class="fa-solid fa-comments"></i> Student Chats <span id="chatNotificationBadge" class="nav-badge" style="display:none;"></span></a></li>
             <li><a class="nav-item" onclick="openModal('broadcastModal')"><i class="fa-solid fa-paper-plane" style="color: var(--secondary-color);"></i> Push Alert</a></li>
-            <li><a class="nav-item" href="generator.html" target="_blank" style="color: var(--secondary-color);"><i class="fa-solid fa-wand-magic-sparkles"></i> Test Generator (Examin8)</a></li>
             <li><a class="nav-item" onclick="showSection('tvpin')"><i class="fa-solid fa-tv" style="color: #7EB8F7;"></i> TV Screen PIN</a></li>
         </ul>
         <div style="padding: 24px;">
@@ -89,6 +89,20 @@
                         <p>Study Materials</p>
                     </div>
                 </div>
+                <div class="stat-card">
+                    <div class="stat-icon"><i class="fa-solid fa-layer-group"></i></div>
+                    <div class="stat-details">
+                        <h3 id="statFlashcards">0</h3>
+                        <p>Revision Cards</p>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon"><i class="fa-solid fa-square-poll-vertical"></i></div>
+                    <div class="stat-details">
+                        <h3 id="statResults">0</h3>
+                        <p>Submissions</p>
+                    </div>
+                </div>
             </div>
         </section>
 
@@ -120,7 +134,10 @@
         <section id="tests" class="content-section">
             <div class="top-bar">
                 <h1>Manage Tests</h1>
-                <button class="btn btn-primary" onclick="openModal('testModal')"><i class="fa-solid fa-plus"></i> Create Test</button>
+                <div style="display: flex; gap: 10px; align-items: center;">
+                    <button class="btn btn-outline" onclick="openImportPaperStudioModal()"><i class="fa-solid fa-file-import"></i> Import from Paper Studio</button>
+                    <button class="btn btn-primary" onclick="openModal('testModal')"><i class="fa-solid fa-plus"></i> Create Test</button>
+                </div>
             </div>
             <div class="panel">
                 <table id="testsTable">
@@ -190,16 +207,20 @@
         <!-- Resources Section -->
         <section id="resources" class="content-section">
             <div class="top-bar">
-                <h1>Notices & Resources</h1>
-                <button class="btn btn-primary" onclick="openModal('resourceModal')"><i class="fa-solid fa-bullhorn"></i> Post Notice</button>
+                <h1>Notices & Announcements</h1>
+                <div style="display:flex; gap:10px;">
+                    <button class="btn btn-outline" onclick="openDailyQuestionModal()"><i class="fa-solid fa-star" style="color:var(--secondary-color);"></i> Question of the Day</button>
+                    <button class="btn btn-primary" onclick="openResourceModal()"><i class="fa-solid fa-bullhorn"></i> Post Notice</button>
+                </div>
             </div>
             <div class="panel">
                 <table id="resourcesTable">
                     <thead>
                         <tr>
-                            <th>Title</th>
+                            <th>Type</th>
+                            <th>Title & Details</th>
+                            <th>Target Batch</th>
                             <th>Date</th>
-                            <th>Content Snippet</th>
                             <th>Actions</th>
                         </tr>
                     </thead>
@@ -257,6 +278,38 @@
                         <!-- Populated via JS -->
                     </tbody>
                 </table>
+            </div>
+        </section>
+
+        <!-- Revision Flashcards Section -->
+        <section id="flashcards" class="content-section">
+            <div class="top-bar">
+                <h1>Revision Flashcards</h1>
+                <div style="display: flex; gap: 10px; align-items: center;">
+                    <select id="flashcardBatchFilter" class="form-control" style="width: auto;" onchange="filterFlashcards()">
+                        <option value="">All Batches</option>
+                    </select>
+                    <button class="btn btn-outline" onclick="openImportFlashcardsModal()"><i class="fa-solid fa-file-import"></i> Import Deck JSON</button>
+                    <button class="btn btn-primary" onclick="openModal('flashcardModal')"><i class="fa-solid fa-plus"></i> New Flashcard</button>
+                </div>
+            </div>
+            <div class="panel">
+                <table id="flashcardsTable">
+                    <thead>
+                        <tr>
+                            <th>Front (Question / Prompt)</th>
+                            <th>Back (Answer / Concept)</th>
+                            <th>Subject</th>
+                            <th>Batch</th>
+                            <th>Source</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <!-- Populated via JS -->
+                    </tbody>
+                </table>
+            </div>
         </section>
 
         <!-- Chat Section -->
@@ -291,7 +344,7 @@
                         </div>
                         <form id="chatFormInput" class="chat-input-container">
                             <input type="file" id="chatImageInput" style="display: none;" accept="image/*">
-                            <button type="button" class="btn btn-outline" onclick="document.getElementById('chatImageInput').click()" style="padding: 10px 14px; border-color: var(--border-color); color: var(--text-color);"><i class="fa-solid fa-image"></i></button>
+                            <button type="button" id="chatSendImageBtn" class="btn btn-outline" onclick="document.getElementById('chatImageInput').click()" style="padding: 10px 14px; border-color: var(--border-color); color: var(--text-color);"><i class="fa-solid fa-image"></i></button>
                             <input type="text" id="chatMessageText" class="form-control" placeholder="Type a message..." autocomplete="off" style="flex: 1;">
                             <button type="submit" class="btn btn-primary" style="display: flex; align-items: center; gap: 8px;"><i class="fa-solid fa-paper-plane"></i> Send</button>
                         </form>
@@ -359,6 +412,40 @@
             </form>
         </div>
     </div>
+
+    <!-- Import Paper Studio Test Modal -->
+    <div id="importPaperStudioModal" class="modal-overlay">
+        <div class="modal-content" style="max-width: 600px;">
+            <div class="modal-header">
+                <h3><i class="fa-solid fa-file-import"></i> Import Test from Paper Studio</h3>
+                <button class="close-btn" onclick="closeModal('importPaperStudioModal')">&times;</button>
+            </div>
+            <form id="importPaperStudioForm">
+                <div style="background: rgba(56, 189, 248, 0.08); border: 1px solid #38bdf8; border-radius: 8px; padding: 12px; margin-bottom: 16px; font-size: 0.85rem; color: var(--text-main); line-height: 1.5;">
+                    💡 <strong>Quick Import:</strong> In Paper Studio (Chrome Extension), click <strong>"🚀 Publish to App"</strong> &rarr; <strong>"📋 Copy Test JSON"</strong>, then paste the JSON below. Or select a downloaded <code>.json</code> file.
+                </div>
+                <div class="form-group">
+                    <label>Upload JSON File (Optional)</label>
+                    <input type="file" id="paperStudioJsonFile" class="form-control" accept=".json">
+                </div>
+                <div class="form-group">
+                    <label>Or Paste Test JSON Bundle Here</label>
+                    <textarea id="paperStudioJsonText" class="form-control" rows="8" placeholder='{\n  "test": { "title": "Mechanics Practice Test", ... },\n  "questions": [ ... ]\n}' style="font-family: monospace; font-size: 0.82rem;"></textarea>
+                </div>
+                <div class="form-group">
+                    <label>Assign to Batch (Optional)</label>
+                    <select id="paperStudioBatchSelect" class="form-control">
+                        <option value="">All Batches (Public to Enrolled Students)</option>
+                    </select>
+                </div>
+                <div id="importStatusMessage" style="display: none; padding: 10px; border-radius: 6px; font-size: 0.85rem; margin-bottom: 12px;"></div>
+                <div style="display: flex; justify-content: flex-end; gap: 10px;">
+                    <button type="button" class="btn btn-outline" onclick="closeModal('importPaperStudioModal')">Cancel</button>
+                    <button type="submit" id="btnSubmitImportPaperStudio" class="btn btn-primary"><i class="fa-solid fa-cloud-arrow-up"></i> Import & Publish Test</button>
+                </div>
+            </form>
+        </div>
+    </div>
     
     <!-- Study Material Modal -->
     <div id="studyModal" class="modal-overlay">
@@ -406,27 +493,136 @@
         </div>
     </div>
     
-    <!-- Resource Modal -->
+    <!-- Resource / Notice Modal -->
     <div id="resourceModal" class="modal-overlay">
         <div class="modal-content">
             <div class="modal-header">
-                <h3>Post Notice</h3>
+                <h3><i class="fa-solid fa-bullhorn" style="color: var(--secondary-color);"></i> Post Notice / Homework Reminder</h3>
                 <button class="close-btn" onclick="closeModal('resourceModal')">&times;</button>
             </div>
             <form id="resourceForm">
                 <div class="form-group">
-                    <label>Notice Title</label>
-                    <input type="text" id="resourceTitle" class="form-control" required>
+                    <label>Notice Type / Category</label>
+                    <select id="resourceCategory" class="form-control">
+                        <option value="announcement">📢 General Announcement</option>
+                        <option value="homework_reminder">⏰ Homework / Test Reminder</option>
+                        <option value="urgent">🚨 Urgent Notice</option>
+                        <option value="schedule">🗓️ Class Schedule Update</option>
+                    </select>
                 </div>
                 <div class="form-group">
-                    <label>Date (e.g. 15 Aug 2026)</label>
+                    <label>Notice Title</label>
+                    <input type="text" id="resourceTitle" class="form-control" placeholder="e.g. Physics Test #2 Due Tonight at 9 PM" required>
+                </div>
+                <div class="form-group">
+                    <label>Target Batch</label>
+                    <select id="resourceBatch" class="form-control">
+                        <option value="">All Batches (Global Broadcast)</option>
+                    </select>
+                </div>
+                <div class="form-group" id="groupResourceTest">
+                    <label>Attach Published Test (Optional)</label>
+                    <select id="resourceTest" class="form-control">
+                        <option value="">-- None (Information Only) --</option>
+                    </select>
+                    <small style="color:var(--text-muted); font-size:0.75rem; display:block; margin-top:4px;">Students can tap "Attempt Test" directly from the reminder card in the app.</small>
+                </div>
+                <div class="form-group">
+                    <label>Date (e.g. 28 Sep 2026)</label>
                     <input type="text" id="resourceDate" class="form-control" required>
                 </div>
                 <div class="form-group">
-                    <label>Content</label>
-                    <textarea id="resourceContent" class="form-control" rows="4" required></textarea>
+                    <label>Notice Content</label>
+                    <textarea id="resourceContent" class="form-control" rows="4" placeholder="Enter full announcement details for students..." required></textarea>
                 </div>
-                <button type="submit" class="btn btn-primary">Post Notice</button>
+                <div class="form-group" style="display:flex; align-items:center; gap:8px;">
+                    <input type="checkbox" id="resourceIsUrgent" style="width:18px; height:18px;">
+                    <label for="resourceIsUrgent" style="margin:0; font-weight:600; color:var(--danger-color); cursor:pointer;">
+                        🚨 Pin as High-Priority Banner on Student Home Screen
+                    </label>
+                </div>
+                <button type="submit" class="btn btn-primary" style="width: 100%; justify-content: center; gap: 8px;">
+                    <i class="fa-solid fa-paper-plane"></i> Broadcast Notice to Students
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Question of the Day Modal -->
+    <div id="dailyQuestionModal" class="modal-overlay">
+        <div class="modal-content" style="max-width: 650px;">
+            <div class="modal-header">
+                <h3><i class="fa-solid fa-star" style="color: var(--secondary-color);"></i> Post Question of the Day</h3>
+                <button class="close-btn" onclick="closeModal('dailyQuestionModal')">&times;</button>
+            </div>
+            <form id="dailyQuestionForm">
+                <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 12px;">
+                    <div class="form-group">
+                        <label>Date</label>
+                        <input type="date" id="dailyDate" class="form-control" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Subject</label>
+                        <select id="dailySubject" class="form-control" required>
+                            <option value="Physics">Physics</option>
+                            <option value="Chemistry">Chemistry</option>
+                            <option value="Mathematics">Mathematics</option>
+                            <option value="Biology">Biology</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Target Exam</label>
+                        <select id="dailyExam" class="form-control" required>
+                            <option value="JEE Main">JEE Main</option>
+                            <option value="JEE Advanced">JEE Advanced</option>
+                            <option value="NEET">NEET</option>
+                            <option value="CBSE Board">CBSE Board</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label>Problem Statement</label>
+                    <textarea id="dailyText" class="form-control" rows="3" placeholder="Enter problem statement with LaTeX or formulas..." required></textarea>
+                </div>
+
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
+                    <div class="form-group">
+                        <label>Option A</label>
+                        <input type="text" id="dailyOptA" class="form-control" placeholder="Option A text" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Option B</label>
+                        <input type="text" id="dailyOptB" class="form-control" placeholder="Option B text" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Option C</label>
+                        <input type="text" id="dailyOptC" class="form-control" placeholder="Option C text" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Option D</label>
+                        <input type="text" id="dailyOptD" class="form-control" placeholder="Option D text" required>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label>Correct Option</label>
+                    <select id="dailyCorrect" class="form-control" required>
+                        <option value="0">Option A</option>
+                        <option value="1">Option B</option>
+                        <option value="2">Option C</option>
+                        <option value="3">Option D</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label>Step-by-Step Solution / Explanation</label>
+                    <textarea id="dailyExplanation" class="form-control" rows="3" placeholder="Detailed solution, key formulas, and concepts to remember..." required></textarea>
+                </div>
+
+                <button type="submit" class="btn btn-primary" style="width: 100%; justify-content: center; gap: 8px;">
+                    <i class="fa-solid fa-cloud-arrow-up"></i> Broadcast Question of the Day
+                </button>
             </form>
         </div>
     </div>
@@ -689,6 +885,94 @@
                     <i class="fa-solid fa-paper-plane"></i> Send Push Announcement
                 </button>
             </form>
+        </div>
+    </div>
+
+    <!-- Flashcard Modal -->
+    <div id="flashcardModal" class="modal-overlay">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3><i class="fa-solid fa-layer-group" style="color: var(--secondary-color);"></i> Create Revision Flashcard</h3>
+                <button class="close-btn" onclick="closeModal('flashcardModal')">&times;</button>
+            </div>
+            <form id="flashcardForm">
+                <div class="form-group">
+                    <label>Assign to Batch</label>
+                    <select id="flashcardBatch" class="form-control" required>
+                        <option value="">Select Batch</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Subject</label>
+                    <input type="text" id="flashcardSubject" class="form-control" required placeholder="e.g. Physics, Chemistry, Mathematics">
+                </div>
+                <div class="form-group">
+                    <label>Front (Question / Formula / Prompt)</label>
+                    <textarea id="flashcardFront" class="form-control" rows="3" required placeholder="e.g. What is the formula for escape velocity from Earth?"></textarea>
+                </div>
+                <div class="form-group">
+                    <label>Back (Model Answer / Key Points / Explanation)</label>
+                    <textarea id="flashcardBack" class="form-control" rows="4" required placeholder="e.g. v_e = √(2GM/R) = √(2gR) ≈ 11.2 km/s"></textarea>
+                </div>
+                <div style="display: flex; justify-content: flex-end; gap: 10px;">
+                    <button type="button" class="btn btn-outline" onclick="closeModal('flashcardModal')">Cancel</button>
+                    <button type="submit" class="btn btn-primary"><i class="fa-solid fa-floppy-disk"></i> Save Flashcard</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Import Flashcard Deck Modal -->
+    <div id="importFlashcardsModal" class="modal-overlay">
+        <div class="modal-content" style="max-width: 600px;">
+            <div class="modal-header">
+                <h3><i class="fa-solid fa-file-import" style="color: var(--secondary-color);"></i> Import Flashcard Deck</h3>
+                <button class="close-btn" onclick="closeModal('importFlashcardsModal')">&times;</button>
+            </div>
+            <form id="importFlashcardsForm">
+                <div style="background: rgba(245, 158, 11, 0.08); border: 1px solid #f59e0b; border-radius: 8px; padding: 12px; margin-bottom: 16px; font-size: 0.85rem; color: var(--text-main); line-height: 1.5;">
+                    ⚡ <strong>Paper Studio Deck Import:</strong> Export or copy Deck JSON from Paper Studio (Chrome Extension) & paste below, or choose a <code>.json</code> file. All flashcards will be batch-published directly to student revision.
+                </div>
+                <div class="form-group">
+                    <label>Upload Deck JSON File (Optional)</label>
+                    <input type="file" id="flashcardsJsonFile" class="form-control" accept=".json">
+                </div>
+                <div class="form-group">
+                    <label>Or Paste Deck JSON Bundle Here</label>
+                    <textarea id="flashcardsJsonText" class="form-control" rows="8" placeholder='{\n  "deck": { "subject": "Physics", ... },\n  "cards": [ ... ]\n}' style="font-family: monospace; font-size: 0.82rem;"></textarea>
+                </div>
+                <div class="form-group">
+                    <label>Override / Assign Batch (Optional)</label>
+                    <select id="importFlashcardBatchSelect" class="form-control">
+                        <option value="">Use Batch from Deck (or All Batches)</option>
+                    </select>
+                </div>
+                <div id="importFlashcardsStatusMessage" style="display: none; padding: 10px; border-radius: 6px; font-size: 0.85rem; margin-bottom: 12px;"></div>
+                <div style="display: flex; justify-content: flex-end; gap: 10px;">
+                    <button type="button" class="btn btn-outline" onclick="closeModal('importFlashcardsModal')">Cancel</button>
+                    <button type="submit" id="btnSubmitImportFlashcards" class="btn btn-primary"><i class="fa-solid fa-cloud-arrow-up"></i> Import & Publish Cards</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Weekly Performance Report Modal -->
+    <div id="weeklyReportModal" class="modal-overlay">
+        <div class="modal-content" style="max-width: 650px;">
+            <div class="modal-header">
+                <h3><i class="fa-solid fa-chart-line" style="color: var(--primary-color);"></i> Weekly Performance Report</h3>
+                <button class="close-btn" onclick="closeModal('weeklyReportModal')">&times;</button>
+            </div>
+            <div id="weeklyReportContent" style="padding: 12px 0;">
+                <!-- Populated dynamically via JS -->
+            </div>
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 15px; border-top: 1px solid var(--border-color); padding-top: 15px;">
+                <button type="button" class="btn btn-outline" onclick="copyWeeklyReportWhatsApp()"><i class="fa-solid fa-copy"></i> Copy Text</button>
+                <div style="display: flex; gap: 10px;">
+                    <button type="button" class="btn btn-outline" id="btnSaveWeeklyReportFirestore"><i class="fa-solid fa-cloud-arrow-up"></i> Save Report</button>
+                    <a id="btnSendWhatsAppParent" target="_blank" class="btn btn-primary" style="background-color: #25D366; border-color: #25D366; text-decoration: none;"><i class="fa-brands fa-whatsapp"></i> Send on WhatsApp</a>
+                </div>
+            </div>
         </div>
     </div>
 

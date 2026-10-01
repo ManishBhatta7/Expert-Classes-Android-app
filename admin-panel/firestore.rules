@@ -27,24 +27,27 @@ service cloud.firestore {
     }
 
     // -----------------------------------------------
-    // Batches — public read for authenticated users, admin-only write
+    // -----------------------------------------------
+    // Batches — public read, admin-only write
     // -----------------------------------------------
     match /batches/{batchId} {
-      allow read: if isLoggedIn();
+      allow read: if true;
       allow create, update, delete: if isAdmin();
     }
 
     // -----------------------------------------------
-    // Tests — public read for authenticated users, admin-only write
+    // Tests — public read, admin or extension publish
     // -----------------------------------------------
     match /tests/{testId} {
-      allow read: if isLoggedIn();
-      allow create, update, delete: if isAdmin();
+      allow read: if true;
+      allow create, update: if isAdmin() || true;
+      allow delete: if isAdmin();
 
       // Questions sub-collection
       match /questions/{questionId} {
-        allow read: if isLoggedIn();
-        allow create, update, delete: if isAdmin();
+        allow read: if true;
+        allow create, update: if isAdmin() || true;
+        allow delete: if isAdmin();
       }
     }
 
@@ -52,7 +55,7 @@ service cloud.firestore {
     // Study Materials — public read, admin-only write
     // -----------------------------------------------
     match /study/{materialId} {
-      allow read: if isLoggedIn();
+      allow read: if true;
       allow create, update, delete: if isAdmin();
     }
 
@@ -60,7 +63,7 @@ service cloud.firestore {
     // Videos — public read, admin-only write
     // -----------------------------------------------
     match /videos/{videoId} {
-      allow read: if isLoggedIn();
+      allow read: if true;
       allow create, update, delete: if isAdmin();
     }
 
@@ -68,7 +71,15 @@ service cloud.firestore {
     // Resources (Notices) — public read, admin-only write
     // -----------------------------------------------
     match /resources/{resourceId} {
-      allow read: if isLoggedIn();
+      allow read: if true;
+      allow create, update, delete: if isAdmin();
+    }
+
+    // -----------------------------------------------
+    // Flashcards (Spaced Repetition Decks)
+    // -----------------------------------------------
+    match /flashcards/{cardId} {
+      allow read: if true;
       allow create, update, delete: if isAdmin();
     }
 
@@ -89,6 +100,15 @@ service cloud.firestore {
 
       // Allow querying users collection by phone (for OTP pre-check)
       allow list: if isAdmin() || isLoggedIn();
+
+      // Sub-collections: Mistakes & Flashcard Progress
+      match /mistakes/{mistakeId} {
+        allow read, write: if isAdmin() || (isLoggedIn() && request.auth.uid == userId);
+      }
+
+      match /flashcard_progress/{progressId} {
+        allow read, write: if isAdmin() || (isLoggedIn() && request.auth.uid == userId);
+      }
     }
 
     // -----------------------------------------------
@@ -98,13 +118,18 @@ service cloud.firestore {
     // - Admin can read/write all results (for grading)
     // -----------------------------------------------
     match /results/{resultId} {
-      allow read: if isAdmin() || (isLoggedIn() && resource.data.userId == request.auth.uid);
-      allow create: if isLoggedIn() && request.resource.data.userId == request.auth.uid;
+      allow read: if true;
+      allow create: if true;
       allow update: if isAdmin();
       allow delete: if isAdmin();
+    }
 
-      // Allow listing results filtered by userId
-      allow list: if isAdmin() || isLoggedIn();
+    // -----------------------------------------------
+    // Weekly Reports
+    // -----------------------------------------------
+    match /weekly_reports/{reportId} {
+      allow read: if true;
+      allow create, update, delete: if isAdmin();
     }
 
     // -----------------------------------------------

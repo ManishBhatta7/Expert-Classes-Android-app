@@ -1,0 +1,1027 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+
+    <!-- Open Graph (for WhatsApp, Facebook, etc.) -->
+    <meta property="og:type" content="website"/>
+<meta property="og:title" content="Super Tutor - AI-Powered Learning for Indian Students"/>
+<meta property="og:description" content="Trusted by 5 Lakh+ students. India&#039;s smartest AI tutor for CBSE, ICSE, JEE &amp; NEET - practice questions, flashcards, and instant AI doubt solving."/>
+<meta property="og:url" content="https://app.supertutor.in/login"/>
+<meta property="og:site_name" content="Super Tutor"/>
+<meta property="og:locale" content="en_IN"/>
+    <meta property="og:image" content="https://app.supertutor.in/images/logos/og-image.jpg"/>
+<meta name="twitter:card" content="summary_large_image"/>
+<meta name="twitter:title" content="Super Tutor - AI-Powered Learning for Indian Students"/>
+<meta name="twitter:description" content="Trusted by 5 Lakh+ students. India&#039;s smartest AI tutor for CBSE, ICSE, JEE &amp; NEET - practice questions, flashcards, and instant AI doubt solving."/>
+    <meta name="twitter:image" content="https://app.supertutor.in/images/logos/og-image.jpg"/>
+
+    <meta name="csrf-token" content="eaR4A6gBR35TAm7taurYIrlPVRmC1XhYJNEMGY2R">
+    <meta name="robots" content="noindex, nofollow">
+    <link rel="canonical" href="https://app.supertutor.in/login">
+
+            <title>Student Login | Super Tutor</title>
+        <link rel="shortcut icon" href="https://app.supertutor.in/images/favicon.ico">
+    
+    <link href="https://app.supertutor.in/css/bootstrap_v5_0_2_min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://app.supertutor.in/css/font.css">
+    
+    <link rel="stylesheet" href="https://app.supertutor.in/css/tokens.css?v=202609061540">
+    <link rel="stylesheet" href="https://app.supertutor.in/css/shell-fonts.css?v=202609061540">
+    <link rel="stylesheet" href="https://app.supertutor.in/css/cust-main.css">
+    <link rel="stylesheet" href="https://app.supertutor.in/css/cust-media.css">
+    <style>
+    /* ---------- The phone field ---------- */
+
+    /* Calm field: warm border at rest, soft indigo halo on focus. Kills the
+       hard 2px outline cust-main paints on :focus-within (the input autofocuses
+       on load, so that outline was screaming before the user did anything). */
+    .phn-num,
+    .login .login-details .phn-num {
+        position: relative;
+        overflow: visible;          /* dropdown must escape the row */
+        display: flex;
+        align-items: stretch;
+        background: var(--surface);
+        border: 1.5px solid var(--border-strong);
+        border-radius: var(--radius-lg);
+        transition: border-color var(--dur-default) var(--ease-in-out),
+                    box-shadow var(--dur-default) var(--ease-in-out);
+    }
+    .phn-num:focus-within,
+    .login .login-details .phn-num:focus-within {
+        outline: none;
+        border-color: var(--primary);
+        box-shadow: 0 0 0 4px var(--primary-soft);
+    }
+    .login .login-details .phn-num .form-control {
+        height: 54px;
+        font-size: 17px;
+        font-family: var(--font-ui);
+        font-variant-numeric: tabular-nums;
+        letter-spacing: 0.02em;
+        color: var(--fg);
+        background: transparent;
+        border: none !important;
+        box-shadow: none !important;
+        outline: none !important;
+        border-radius: 0 var(--radius-lg) var(--radius-lg) 0;
+        padding-left: 14px;
+    }
+    .login .login-details .phn-num .form-control::placeholder {
+        color: var(--fg-subtle);
+        letter-spacing: 0.02em;
+    }
+
+    /* Static dial-code chip — legacy SMS-first mode */
+    .country-prefix {
+        display: flex;
+        align-items: center;
+        gap: 7px;
+        padding: 0 14px;
+        background: transparent;
+        border-right: 1px solid var(--border);
+        font-size: 15px;
+        font-weight: 600;
+        font-family: var(--font-ui);
+        color: var(--fg-muted);
+        white-space: nowrap;
+        user-select: none;
+    }
+    .country-prefix .flag { font-size: 18px; }
+
+    /* ---------- Country picker (WhatsApp-first mode) ---------- */
+
+    .phn-num .country-selector-wrapper {
+        position: relative;
+        display: flex;
+        align-items: stretch;
+    }
+    .phn-num .country-selector-btn {
+        display: flex;
+        align-items: center;
+        gap: 7px;
+        padding: 0 12px 0 16px;
+        border: none;
+        border-right: 1px solid var(--border);
+        border-radius: var(--radius-lg) 0 0 var(--radius-lg);
+        background: transparent;
+        cursor: pointer;
+        font-size: 15px;
+        font-weight: 600;
+        font-family: var(--font-ui);
+        min-width: 92px;
+        transition: background var(--dur-press) var(--ease-in-out);
+    }
+    .phn-num .country-selector-btn:hover { background: var(--surface-2); }
+    .phn-num .country-selector-btn svg { color: var(--fg-subtle); flex-shrink: 0; }
+    .phn-num .country-flag { font-size: 18px; line-height: 1; }
+    .phn-num .country-code { color: var(--fg-muted); font-weight: 600; }
+
+    .phn-num .country-dropdown {
+        position: absolute;
+        top: calc(100% + 6px);
+        left: 0;
+        z-index: 1060;
+        display: none;
+        min-width: min(320px, calc(100vw - 48px));
+        background: var(--card);
+        border: 1px solid var(--border);
+        border-radius: var(--radius-lg);
+        box-shadow: 0 2px 6px var(--scrim, rgba(26,24,21,0.06)),
+                    0 16px 40px rgba(26, 24, 21, 0.14);
+        overflow: hidden;
+    }
+    .phn-num .country-dropdown.show {
+        display: block;
+        animation: cp-rise var(--dur-press) var(--ease-out-expo);
+        transform-origin: top left;
+    }
+    @keyframes cp-rise {
+        from { opacity: 0; transform: translateY(-4px) scale(0.99); }
+        to   { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    @media (prefers-reduced-motion: reduce) {
+        .phn-num .country-dropdown.show { animation: none; }
+    }
+    .phn-num .country-search {
+        padding: 10px;
+        border-bottom: 1px solid var(--border);
+        background: var(--card);
+    }
+    .phn-num .country-search input {
+        width: 100%;
+        padding: 9px 12px;
+        border: 1.5px solid var(--border);
+        border-radius: var(--radius-md);
+        font-size: 14px;
+        font-family: var(--font-ui);
+        color: var(--fg);
+        background: var(--surface);
+    }
+    .phn-num .country-search input::placeholder { color: var(--fg-subtle); }
+    .phn-num .country-search input:focus {
+        outline: none;
+        border-color: var(--primary);
+        box-shadow: 0 0 0 3px var(--primary-soft);
+    }
+    .phn-num .country-list {
+        max-height: 264px;
+        overflow-y: auto;
+        padding: 6px;
+        scrollbar-width: thin;
+    }
+    .phn-num .country-item {
+        display: flex;
+        align-items: center;
+        gap: 11px;
+        padding: 10px 12px;
+        cursor: pointer;
+        border-radius: var(--radius-md);
+        transition: background var(--dur-press) var(--ease-in-out);
+    }
+    .phn-num .country-item:hover { background: var(--surface-2); }
+    .phn-num .country-item.selected { background: var(--primary-soft); }
+    .phn-num .country-item .flag { font-size: 19px; line-height: 1; }
+    .phn-num .country-item .name { flex: 1; font-size: 14px; font-weight: 500; color: var(--fg); }
+    .phn-num .country-item .code {
+        color: var(--fg-muted);
+        font-size: 13px;
+        font-variant-numeric: tabular-nums;
+    }
+
+    /* ---------- Buttons ---------- */
+
+    /* WhatsApp primary — brand success mint, not neon. The single focal point
+       of the form; everything below it whispers. */
+    .btn-whatsapp {
+        background: var(--success);
+        color: #fff;
+        border: none;
+        font-family: var(--font-ui);
+        font-weight: 650;
+        font-size: 15.5px;
+        letter-spacing: 0.01em;
+        height: 54px;
+        padding: 0 16px;
+        border-radius: var(--radius-lg);
+        width: 100%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 9px;
+        box-shadow: 0 1px 2px rgba(26, 24, 21, 0.08),
+                    0 6px 18px color-mix(in srgb, var(--success) 26%, transparent);
+        transition: background var(--dur-press) var(--ease-in-out),
+                    transform var(--dur-press) var(--ease-spring),
+                    box-shadow var(--dur-press) var(--ease-in-out);
+    }
+    .btn-whatsapp:hover {
+        background: color-mix(in srgb, var(--success) 88%, #000);
+        color: #fff;
+    }
+    .btn-whatsapp:active { transform: scale(0.98); }
+    .btn-whatsapp:disabled {
+        opacity: 0.45;
+        cursor: not-allowed;
+        box-shadow: none;
+        transform: none;
+    }
+    .btn-whatsapp svg { flex-shrink: 0; }
+
+    /* Verify / legacy send — indigo primary, same geometry as the WhatsApp
+       button so the two states of the card feel like one object. */
+    .login .login-details .common-btn {
+        background: var(--primary);
+        color: var(--primary-fg);
+        border: none;
+        font-family: var(--font-ui);
+        font-weight: 650;
+        font-size: 15.5px;
+        letter-spacing: 0.01em;
+        height: 54px;
+        border-radius: var(--radius-lg);
+        width: 100%;
+        box-shadow: 0 1px 2px rgba(26, 24, 21, 0.08),
+                    0 6px 18px color-mix(in srgb, var(--primary) 22%, transparent);
+        transition: background var(--dur-press) var(--ease-in-out),
+                    transform var(--dur-press) var(--ease-spring);
+    }
+    .login .login-details .common-btn:hover {
+        background: color-mix(in srgb, var(--primary) 88%, #000);
+        color: var(--primary-fg);
+    }
+    .login .login-details .common-btn:active { transform: scale(0.98); }
+
+    /* SSO buttons — quiet bordered secondaries (Google, Facebook, Apple). */
+    .sso-btn {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 10px;
+        flex: 1 1 0;
+        height: 50px;
+        padding: 0 14px;
+        border: 1.5px solid var(--border-strong);
+        border-radius: var(--radius-lg);
+        background: var(--surface);
+        color: var(--fg);
+        font-family: var(--font-ui);
+        font-size: 14.5px;
+        font-weight: 600;
+        text-decoration: none;
+        transition: background var(--dur-press) var(--ease-in-out),
+                    border-color var(--dur-press) var(--ease-in-out),
+                    transform var(--dur-press) var(--ease-spring);
+    }
+    .sso-btn:hover {
+        background: var(--surface-2);
+        border-color: var(--border-strong);
+        color: var(--fg);
+    }
+    .sso-btn:active { transform: scale(0.98); }
+    .sso-btn svg { flex-shrink: 0; }
+
+    /* ---------- Quiet links + dividers ---------- */
+
+    .sms-switch {
+        display: none; /* JS shows it when the selected country supports SMS */
+        text-align: center;
+        margin-top: 14px;
+    }
+    .sms-switch a,
+    .otp-channel-switch a {
+        color: var(--fg-muted);
+        font-size: 13.5px;
+        font-family: var(--font-ui);
+        text-decoration: underline;
+        text-underline-offset: 3px;
+        text-decoration-color: var(--border-strong);
+        transition: color var(--dur-press) var(--ease-in-out);
+    }
+    .sms-switch a:hover,
+    .otp-channel-switch a:hover { color: var(--fg); }
+
+    .otp-channel-switch {
+        display: none;
+        margin: 2px 0 14px;
+        text-align: center;
+        font-size: 13.5px;
+    }
+
+    .auth-divider {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        margin: 18px 0 14px;
+    }
+    .auth-divider::before,
+    .auth-divider::after {
+        content: "";
+        flex: 1;
+        border-top: 1px solid var(--border);
+    }
+    .auth-divider span {
+        color: var(--fg-subtle);
+        font-size: 12.5px;
+        font-family: var(--font-ui);
+        white-space: nowrap;
+    }
+
+    .auth-hint {
+        color: var(--fg-subtle);
+        font-size: 12.5px;
+        font-family: var(--font-ui);
+        text-align: center;
+        margin: 10px 0 0;
+    }
+
+    /* Field label */
+    .login .login-details .form-label {
+        font-family: var(--font-ui);
+        font-size: 13.5px;
+        font-weight: 600;
+        color: var(--fg-muted);
+        margin-bottom: 8px;
+    }
+
+    /* Inline errors */
+    .login .login-details .error {
+        color: var(--destructive);
+        font-size: 13px;
+        font-family: var(--font-ui);
+        margin-top: 6px;
+        display: block;
+    }
+
+    /* ---------- OTP entry step ---------- */
+
+    .otp-sent-heading {
+        display: block;
+        font-family: var(--font-ui);
+        font-size: 16px;
+        font-weight: 650;
+        color: var(--fg) !important;
+        margin-bottom: 10px;
+    }
+
+    /* "WhatsApp · +91 98220 11223" pill. data-channel picks the tint + glyph:
+       success mint for WhatsApp, info sky for SMS. */
+    .otp-sent-pill {
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+        max-width: 100%;
+        padding: 7px 12px;
+        border-radius: var(--radius-pill);
+        background: var(--success-soft);
+        color: var(--success);
+        font-family: var(--font-ui);
+        font-size: 13.5px;
+        font-weight: 600;
+        margin-bottom: 16px;
+    }
+    .otp-sent-pill .pill-num {
+        color: var(--fg);
+        font-variant-numeric: tabular-nums;
+        white-space: nowrap;
+    }
+    .otp-sent-pill .icon-wa { display: inline-flex; }
+    .otp-sent-pill .icon-sms { display: none; }
+    .otp-sent-pill[data-channel="sms"] {
+        background: var(--info-soft);
+        color: var(--info);
+    }
+    .otp-sent-pill[data-channel="sms"] .icon-wa { display: none; }
+    .otp-sent-pill[data-channel="sms"] .icon-sms { display: inline-flex; }
+    .otp-sent-pill .otp-change {
+        display: inline-flex;
+        align-items: center;
+        margin-left: 2px;
+        opacity: 0.75;
+    }
+    .otp-sent-pill .otp-change:hover { opacity: 1; }
+
+    /* The four digit boxes — Fraunces, tabular, generous. The one editorial
+       moment on this screen. */
+    .login .login-details .otp-input-fields {
+        display: flex;
+        gap: 10px;
+    }
+    .login .login-details .otp-input-fields .form-control {
+        height: 60px;
+        text-align: center;
+        font-family: var(--font-display);
+        font-size: 26px;
+        font-weight: 600;
+        font-variant-numeric: tabular-nums;
+        color: var(--fg);
+        background: var(--surface);
+        border: 1.5px solid var(--border-strong) !important;
+        border-radius: var(--radius-md) !important;
+        box-shadow: none !important;
+        transition: border-color var(--dur-press) var(--ease-in-out),
+                    box-shadow var(--dur-press) var(--ease-in-out);
+    }
+    .login .login-details .otp-input-fields .form-control:focus {
+        outline: none !important;
+        border-color: var(--primary) !important;
+        box-shadow: 0 0 0 4px var(--primary-soft) !important;
+    }
+
+    /* Timer row — quiet, tabular numbers. */
+    .login .login-details .otp-timer {
+        display: flex;
+        justify-content: space-between;
+        align-items: baseline;
+        gap: 10px;
+        margin-top: 14px;
+    }
+    .login .login-details .otp-timer .form-label {
+        font-size: 13px;
+        font-weight: 500;
+        color: var(--fg-muted);
+        font-variant-numeric: tabular-nums;
+        margin-bottom: 0;
+    }
+    /* cust-main paints the countdown red for the full 10 minutes — red is for
+       urgency, not idle state. Keep it muted like the rest of the row. */
+    .login .login-details .otp-timer #countdown,
+    .login .login-details .otp-timer #resend {
+        color: var(--fg-muted);
+        font-weight: 600;
+    }
+    .login .login-details .otp-timer #resend-link,
+    .login .login-details .otp-timer a {
+        color: var(--primary) !important;
+        font-weight: 600;
+        text-decoration: underline;
+        text-underline-offset: 3px;
+    }
+
+    /* Consent + terms copy on register */
+    .login .login-details .receiveOTP span {
+        font-size: 12.5px;
+        color: var(--fg-muted);
+        line-height: 1.45;
+    }
+    .highlight-error {
+        padding: 10px;
+        border-radius: var(--radius-md);
+        background: var(--destructive-soft);
+    }
+
+    /* Small screens: keep tap targets comfy, digits large. */
+    @media (max-width: 576px) {
+        .login .login-details .phn-num .form-control { font-size: 16.5px; }
+        .login .login-details .otp-input-fields .form-control {
+            height: 56px;
+            font-size: 24px;
+        }
+    }
+</style>
+
+    <script>
+        // Polyfill Array.prototype.at() for older browsers (Chrome <92, etc.)
+        // Required by web-vitals (bundled in PostHog) which uses .at(-1)
+        if (!Array.prototype.at) {
+            Object.defineProperty(Array.prototype, 'at', {
+                value: function(n) {
+                    n = Math.trunc(n) || 0;
+                    if (n < 0) n += this.length;
+                    return (n < 0 || n >= this.length) ? undefined : this[n];
+                },
+                writable: true,
+                enumerable: false,
+                configurable: true
+            });
+        }
+        !function(t,e){var o,n,p,r;e.__SV||(window.posthog=e,e._i=[],e.init=function(i,s,a){function g(t,e){var o=e.split(".");2==o.length&&(t=t[o[0]],e=o[1]),t[e]=function(){t.push([e].concat(Array.prototype.slice.call(arguments,0)))}}(p=t.createElement("script")).type="text/javascript",p.crossOrigin="anonymous",p.async=!0,p.src=s.api_host.replace(".i.posthog.com","-assets.i.posthog.com")+"/static/array.js",(r=t.getElementsByTagName("script")[0]).parentNode.insertBefore(p,r);var u=e;for(void 0!==a?u=e[a]=[]:a="posthog",u.people=u.people||[],u.toString=function(t){var e="posthog";return"posthog"!==a&&(e+="."+a),t||(e+=" (stub)"),e},u.people.toString=function(){return u.toString(1)+".people (stub)"},o="init capture register register_once register_for_session unregister unregister_for_session getFeatureFlag getFeatureFlagPayload isFeatureEnabled reloadFeatureFlags updateEarlyAccessFeatureEnrollment getEarlyAccessFeatures on onFeatureFlags onSessionId getSurveys getActiveMatchingSurveys renderSurvey canRenderSurvey getNextSurveyStep identify setPersonProperties group resetGroups setPersonPropertiesForFlags resetPersonPropertiesForFlags setGroupPropertiesForFlags resetGroupPropertiesForFlags reset get_distinct_id getGroups get_session_id get_session_replay_url alias set_config startSessionRecording stopSessionRecording sessionRecordingStarted captureException loadToolbar get_property getSessionProperty createPersonProfile opt_in_capturing opt_out_capturing has_opted_in_capturing has_opted_out_capturing clear_opt_in_out_capturing debug getPageviewId".split(" "),n=0;n<o.length;n++)g(u,o[n]);e._i.push([i,s,a])},e.__SV=1)}(document,window.posthog||[]);
+
+        posthog.init('phc_WgHpXo3wdlLVbaB5vaqnInafWy8eRnaxS9AVw1Ffbq8', {
+            api_host: 'https://us.i.posthog.com',
+            person_profiles: 'identified_only',
+            autocapture: false,
+            capture_dead_clicks: false,
+            capture_pageview: true,
+            capture_pageleave: false,
+            capture_performance: false,
+            disable_session_recording: true,
+            // Exception autocapture is switched on from the PostHog project settings, not
+            // here, so this is the only place we get to filter what it sends.
+            before_send: function (event) {
+                if (!event || event.event !== '$exception') return event;
+
+                var list = (event.properties && event.properties.$exception_list) || [];
+
+                // A bare "Script error." with no source, line or stack is what the browser
+                // reports when a CROSS-ORIGIN script throws and CORS hides the detail. It
+                // carries literally nothing to act on, and it cannot be ours — same-origin
+                // bundles always come through with a stack. In practice it is Firefox's
+                // tracking protection killing the Meta Pixel / Ad Manager / CF Insights tags,
+                // and it drowned every real error on the site (174 events, 33 users, 8 days,
+                // 100% Firefox). Dropped narrowly: a "Script error." that DOES carry frames
+                // still gets through.
+                if (list.length === 1 && list[0] && list[0].value === 'Script error.' &&
+                    !(list[0].stacktrace && list[0].stacktrace.frames && list[0].stacktrace.frames.length)) {
+                    return null;
+                }
+
+                return event;
+            }
+        });
+
+        // Super property on every event: IN and PH share one project, and geo-IP is where the
+        // student sits, not which deployment owns them. Server + app stamp the same key.
+        posthog.register({ app_country: "IN" });
+
+        // Marketing links use ?from= / ?campaign= (posthog-js only auto-captures utm_*), and
+        // ?ref= is a student REFERRAL code while ?partner_code|partner|affiliate= is a partner —
+        // same meaning TrackUrlParameters gives them server-side. Session-scoped.
+        (function () {
+            try {
+                var q = new URLSearchParams(window.location.search), sp = {};
+                if (q.get('from')) { sp.landing_from = q.get('from'); }
+                if (q.get('campaign')) { sp.landing_campaign = q.get('campaign'); }
+                if (q.get('ref')) { sp.landing_referral = q.get('ref'); }
+                var partner = q.get('partner_code') || q.get('partner') || q.get('affiliate');
+                if (partner) { sp.landing_partner = partner; }
+                if (Object.keys(sp).length) { posthog.register_for_session(sp); }
+            } catch (e) {}
+        })();
+
+        
+        /**
+         * Helper to capture PostHog events from anywhere in the app.
+         * Usage: window.phCapture('event_name', { key: 'value' });
+         */
+        window.phCapture = function(event, properties) {
+            if (window.posthog) {
+                posthog.capture(event, properties || {});
+            }
+        };
+    </script>
+
+
+<script>
+    window.trackFooterClick = function (button)
+    {
+        if (window.phCapture) { window.phCapture('footer_link_clicked', { button: button }); }
+        if (typeof $ === 'undefined') return;
+        $.ajax({
+            url: '/track_click',
+            method: 'POST',
+            headers: { 'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content') },
+            data: { page: 'footer', button: button }
+        });
+    };
+
+    window.trackSidebarClick = function (button)
+    {
+        if (window.phCapture) { window.phCapture('sidebar_link_clicked', { button: button }); }
+        if (typeof $ === 'undefined') return;
+        $.ajax({
+            url: '/track_click',
+            method: 'POST',
+            headers: { 'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content') },
+            data: { page: 'sidebar', button: button }
+        });
+    };
+</script>
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-4QDCDPPMJG"></script>
+    <script>
+        window.dataLayer = window.dataLayer || [];
+        function gtag(){dataLayer.push(arguments);}
+        gtag('js', new Date());
+        // page_location frozen at head-execution time: attribution then can't lose
+        // the utm params to any later client-side URL rewrite, whatever the timing
+        // of the async gtag.js arrival.
+        gtag('config', 'G-4QDCDPPMJG', {
+            page_location: document.location.href,
+            page_referrer: document.referrer
+        });
+    </script>
+    <!-- Meta Pixel Code -->
+    <script>
+    !function(f,b,e,v,n,t,s)
+    {if(f.fbq)return;n=f.fbq=function(){n.callMethod?
+    n.callMethod.apply(n,arguments):n.queue.push(arguments)};
+    if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';
+    n.queue=[];t=b.createElement(e);t.async=!0;
+    t.src=v;s=b.getElementsByTagName(e)[0];
+    s.parentNode.insertBefore(t,s)}(window, document,'script',
+    'https://connect.facebook.net/en_US/fbevents.js');
+    fbq('init', "2336754933345595");
+    fbq('track', 'PageView');
+    </script>
+    <noscript><img height="1" width="1" style="display:none"
+        src="https://www.facebook.com/tr?id=2336754933345595&ev=PageView&noscript=1"
+    /></noscript>
+    <!-- End Meta Pixel Code -->
+</head>
+
+<body>
+<div class="login">
+    <div class="login-area">
+
+        <div class="student-img ">
+                            
+                <img src="https://app.supertutor.in/images/auth/login.webp" alt="">
+                    </div>
+
+        <div class="login-details">
+            <div class="title">
+                <div class="logo-area">
+
+                                            
+                        <a href="https://supertutor.in/" class="logo-icon" target="_blank" rel="noopener noreferrer">
+                            <img src="https://app.supertutor.in/images/logos/logo-icon.svg" alt="logo-icon">
+                        </a>
+
+                                            
+                </div>
+                                    <h1>Welcome back to
+                        <span>Super Tutor </span>
+                    </h1>
+                    <span class="text">Your Smartest Study Partner. </span>
+                    <p>
+                        Ask anything, learn faster, and revise smarter
+                        with your Personal AI Tutor.
+                    </p>
+                            </div>
+
+            <div class="login-details">
+
+                <!-- Mobile Number Form (SMS) — dial code, flag, pattern all driven by localization config. -->
+                
+                                <form method="POST" action="https://app.supertutor.in/login" id="login-form"
+                      data-domestic-code="91">
+                    <input type="hidden" name="_token" value="eaR4A6gBR35TAm7taurYIrlPVRmC1XhYJNEMGY2R" autocomplete="off">                    <input type="hidden" name="country_code" id="country-code-input" value="91">
+                    <input type="hidden" name="channel" id="channel-input" value="whatsapp">
+                    <div class="form-group">
+                        <label for="mobile" class="form-label">Mobile Number</label>
+                        <div class="phn-num" id="phn-num">
+                                                            <div class="country-selector-wrapper">
+    <button type="button" class="country-selector-btn" id="cp-btn" aria-label="Select country">
+        <span class="country-flag" id="cp-flag">🇮🇳</span>
+        <span class="country-code" id="cp-code">+91</span>
+        <svg width="12" height="12" viewBox="0 0 16 16" fill="currentColor" style="margin-left:2px">
+            <path d="M7.247 11.14 2.451 5.658C1.885 5.013 2.345 4 3.204 4h9.592a1 1 0 0 1 .753 1.659l-4.796 5.48a1 1 0 0 1-1.506 0z"/>
+        </svg>
+    </button>
+    <div class="country-dropdown" id="cp-dropdown">
+        <div class="country-search">
+            <input type="text" id="cp-search" placeholder="Search country..." autocomplete="off">
+        </div>
+        <div class="country-list" id="cp-list"></div>
+    </div>
+</div>
+                                                        <input type="text" class="form-control" id="mobile" name="mobile" required
+                                   pattern="[0-9]{10}" maxlength="10" placeholder="9876543210"
+                                   inputmode="numeric">
+                        </div>
+                        <span class="error" id="error-1"></span>
+                    </div>
+                    <div class="form-group">
+                                                    <button type="submit" class="btn-whatsapp" id="main-send-btn">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" fill="currentColor" viewBox="0 0 16 16">
+                                    <path d="M13.601 2.326A7.854 7.854 0 0 0 7.994 0C3.627 0 .068 3.558.064 7.926c0 1.399.366 2.76 1.057 3.965L0 16l4.204-1.102a7.933 7.933 0 0 0 3.79.965h.004c4.368 0 7.926-3.558 7.93-7.93A7.898 7.898 0 0 0 13.6 2.326zM7.994 14.521a6.573 6.573 0 0 1-3.356-.92l-.24-.144-2.494.654.666-2.433-.156-.251a6.56 6.56 0 0 1-1.007-3.505c0-3.626 2.957-6.584 6.591-6.584a6.56 6.56 0 0 1 4.66 1.931 6.557 6.557 0 0 1 1.928 4.66c-.004 3.639-2.961 6.592-6.592 6.592zm3.615-4.934c-.197-.099-1.17-.578-1.353-.646-.182-.065-.315-.099-.445.099-.133.197-.513.646-.627.775-.114.133-.232.148-.43.05-.197-.1-.836-.308-1.592-.985-.59-.525-.985-1.175-1.103-1.372-.114-.198-.011-.304.088-.403.087-.088.197-.232.296-.346.1-.114.133-.198.198-.33.065-.134.034-.248-.015-.347-.05-.099-.445-1.076-.612-1.47-.16-.389-.325-.335-.445-.34-.114-.007-.247-.007-.38-.007a.729.729 0 0 0-.529.247c-.182.198-.691.677-.691 1.654 0 .977.71 1.916.81 2.049.098.133 1.394 2.132 3.383 2.992.47.205.84.326 1.129.418.475.152.904.129 1.246.08.38-.058 1.171-.48 1.338-.943.164-.464.164-.86.114-.943-.049-.084-.182-.133-.38-.232z"/>
+                                </svg>
+                                Get OTP on WhatsApp
+                            </button>
+                            <div class="sms-switch" id="sms-switch">
+                                <a href="#" id="sms-switch-link">Prefer SMS? Get OTP by text instead</a>
+                            </div>
+                        
+                        
+                        <p class="auth-promise" style="margin:10px 0 0;font-size:12.5px;line-height:1.45;color:#6B6760;text-align:center;">
+                            No calls, no spam. We only message you if you ask us to.
+                        </p>
+                    </div>
+
+                                                                    <!-- SSO Divider -->
+                        <div class="auth-divider"><span>or continue with</span></div>
+
+                        <!-- SSO Buttons -->
+                        <div class="d-flex gap-2 mb-3">
+                                                        <a href="https://app.supertutor.in/auth/google" class="sso-btn">
+                                <svg width="18" height="18" viewBox="0 0 48 48"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg>
+                                Google
+                            </a>
+                                                                                                            </div>
+                        <p class="auth-hint">
+                            If you signed up with a social account, use the same method to log in.
+                        </p>
+                        
+                        <p class="no-account">Don't have an account?
+                            <a href="https://app.supertutor.in/register"><b>Sign up</b></a>
+                        </p>
+                                    </form>
+
+                <!-- OTP Verification Form -->
+                <form method="POST" action="https://app.supertutor.in/verify-otp" id="otp-form" style="display: none;">
+                    <input type="hidden" name="_token" value="eaR4A6gBR35TAm7taurYIrlPVRmC1XhYJNEMGY2R" autocomplete="off">                    <input type="hidden" id="verify_mobile" name="mobile">
+                    <div class="form-group">
+                        <input type="text" class="form-control" id="otp" name="otp" hidden>
+                        <div class="form-group">
+                            <label for="otp" class="form-label otp-sent-heading">Enter the 4-digit code</label>
+                            
+                            <div class="otp-sent-pill" id="otp-sent-pill" data-channel="whatsapp">
+                                <span class="icon-wa">
+                                    <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" fill="currentColor" viewBox="0 0 16 16"><path d="M13.601 2.326A7.854 7.854 0 0 0 7.994 0C3.627 0 .068 3.558.064 7.926c0 1.399.366 2.76 1.057 3.965L0 16l4.204-1.102a7.933 7.933 0 0 0 3.79.965h.004c4.368 0 7.926-3.558 7.93-7.93A7.898 7.898 0 0 0 13.6 2.326zM7.994 14.521a6.573 6.573 0 0 1-3.356-.92l-.24-.144-2.494.654.666-2.433-.156-.251a6.56 6.56 0 0 1-1.007-3.505c0-3.626 2.957-6.584 6.591-6.584a6.56 6.56 0 0 1 4.66 1.931 6.557 6.557 0 0 1 1.928 4.66c-.004 3.639-2.961 6.592-6.592 6.592zm3.615-4.934c-.197-.099-1.17-.578-1.353-.646-.182-.065-.315-.099-.445.099-.133.197-.513.646-.627.775-.114.133-.232.148-.43.05-.197-.1-.836-.308-1.592-.985-.59-.525-.985-1.175-1.103-1.372-.114-.198-.011-.304.088-.403.087-.088.197-.232.296-.346.1-.114.133-.198.198-.33.065-.134.034-.248-.015-.347-.05-.099-.445-1.076-.612-1.47-.16-.389-.325-.335-.445-.34-.114-.007-.247-.007-.38-.007a.729.729 0 0 0-.529.247c-.182.198-.691.677-.691 1.654 0 .977.71 1.916.81 2.049.098.133 1.394 2.132 3.383 2.992.47.205.84.326 1.129.418.475.152.904.129 1.246.08.38-.058 1.171-.48 1.338-.943.164-.464.164-.86.114-.943-.049-.084-.182-.133-.38-.232z"/></svg>
+                                </span>
+                                <span class="icon-sms">
+                                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path></svg>
+                                </span>
+                                <span id="otp-channel-label">WhatsApp</span>
+                                <span class="pill-num" id="mobile_number"></span>
+                                <a href="https://app.supertutor.in/login" class="otp-change" title="Enter number again">
+                                    <img src="https://app.supertutor.in/images/ui/reset.svg" alt="Change phone number"
+                                         style="width: 13px; height: 15px; cursor: pointer">
+                                </a>
+                            </div>
+                            <div class="otp-input-fields" id="otp-inputs">
+                                <input type="text" class="form-control otp-input" maxlength="1" required
+                                       autocomplete="off" inputmode="numeric" pattern="[0-9]*" aria-label="OTP digit 1">
+                                <input type="text" class="form-control otp-input" maxlength="1" required
+                                       autocomplete="off" inputmode="numeric" pattern="[0-9]*" aria-label="OTP digit 2">
+                                <input type="text" class="form-control otp-input" maxlength="1" required
+                                       autocomplete="off" inputmode="numeric" pattern="[0-9]*" aria-label="OTP digit 3">
+                                <input type="text" class="form-control otp-input" maxlength="1" required
+                                       autocomplete="off" inputmode="numeric" pattern="[0-9]*" aria-label="OTP digit 4">
+                            </div>
+                            <span class="error" id="error-2"></span>
+                        </div>
+                    </div>
+                    <div class="otp-timer mb-3">
+                        <label class="form-label enter-otp" id="otp-countdown">
+                            OTP expires in
+                            <span id="countdown"> 10:00</span>
+                        </label>
+                        <label class="form-label otp-resend" id="otp-resend" style="font-size: 15px;">
+                                <span id="thirtySecsTimer">
+                                    Resend in <span id="resend"> 00:30</span>
+                                </span>
+                            <span id="resendOTPAgain">
+                                    <a href="" id="resend-link" style="text-decoration: underline; color: #072940">
+                                        Resend OTP</a>
+                                </span>
+                        </label>
+                    </div>
+                    
+                    <div class="otp-channel-switch" id="otp-channel-switch">
+                        <a href="#" id="otp-channel-switch-link">Didn't get it on WhatsApp? Get OTP by SMS</a>
+                    </div>
+                    <div class="form-group">
+                        <button type="submit" class="common-btn w-100">
+                            Verify OTP
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+<style>
+    #otpDeliveryFailedModal .modal-content {
+        border-radius: 14px;
+        border: none;
+        box-shadow: 0 20px 50px rgba(7, 41, 64, 0.18);
+    }
+    #otpDeliveryFailedModal .otp-failure-icon {
+        width: 40px;
+        height: 40px;
+        border-radius: 50%;
+        background: #fef3c7;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+    }
+    #otpDeliveryFailedModal .modal-title {
+        font-size: 19px;
+        font-weight: 600;
+        color: #0f172a;
+        line-height: 1.3;
+    }
+    #otpDeliveryFailedModal #otpDeliveryFailedNumber {
+        display: none; /* JS flips to block when a mobile is passed */
+        font-size: 14px;
+        color: #334155;
+        background: #f1f5f9;
+        border-radius: 8px;
+        padding: 10px 14px;
+        margin-bottom: 14px;
+        word-break: break-all;
+    }
+    #otpDeliveryFailedModal #otpDeliveryFailedNumber .label {
+        color: #64748b;
+        margin-right: 6px;
+    }
+    #otpDeliveryFailedModal #otpDeliveryFailedMessage {
+        font-size: 15px;
+        color: #475569;
+        margin-bottom: 20px;
+        line-height: 1.5;
+    }
+    #otpDeliveryFailedModal .otp-failure-btn {
+        border-radius: 10px;
+        padding: 12px 16px;
+        font-size: 15px;
+        font-weight: 600;
+        line-height: 1.2;
+        gap: 8px;
+        text-decoration: none;
+        transition: opacity 0.15s ease, transform 0.15s ease;
+    }
+    #otpDeliveryFailedModal .otp-failure-btn:active {
+        transform: scale(0.98);
+    }
+    #otpDeliveryFailedModal .otp-failure-btn--primary {
+        background: #072940;
+        color: #fff;
+    }
+    #otpDeliveryFailedModal .otp-failure-btn--primary:hover {
+        background: #0a3656;
+        color: #fff;
+    }
+    #otpDeliveryFailedModal .otp-failure-btn--secondary {
+        background: #fff;
+        color: #1f2937;
+        border: 1px solid #d1d5db;
+    }
+    #otpDeliveryFailedModal .otp-failure-btn--secondary:hover {
+        background: #f9fafb;
+        color: #1f2937;
+    }
+    #otpDeliveryFailedModal .otp-failure-btn--whatsapp {
+        background: #e8f9ee;
+        color: #1a8a44;
+        border: 1px solid #a7e1c0;
+    }
+    #otpDeliveryFailedModal .otp-failure-btn--whatsapp:hover {
+        background: #d8f3e2;
+        color: #15703a;
+    }
+    #otpDeliveryFailedModal .otp-failure-will-wait {
+        display: none; /* JS shows in soft variant only */
+        background: transparent;
+        border: none;
+        color: #64748b;
+        font-size: 14px;
+        font-weight: 500;
+        padding: 10px;
+        margin-top: 4px;
+        text-align: center;
+        cursor: pointer;
+        text-decoration: underline;
+        text-underline-offset: 2px;
+    }
+    #otpDeliveryFailedModal .otp-failure-will-wait:hover {
+        color: #334155;
+    }
+
+    
+    @media (max-width: 576px) {
+        #otpDeliveryFailedModal .modal-dialog {
+            margin: 12px;
+        }
+        #otpDeliveryFailedModal .modal-title {
+            font-size: 18px;
+        }
+        #otpDeliveryFailedModal #otpDeliveryFailedNumber {
+            font-size: 15px;
+            padding: 12px 14px;
+        }
+        #otpDeliveryFailedModal #otpDeliveryFailedMessage {
+            font-size: 15px;
+            margin-bottom: 18px;
+        }
+        #otpDeliveryFailedModal .otp-failure-btn {
+            padding: 14px 16px;
+            font-size: 16px;
+        }
+        #otpDeliveryFailedModal .otp-failure-will-wait {
+            font-size: 15px;
+            padding: 12px;
+        }
+    }
+</style>
+
+<div class="modal fade" id="otpDeliveryFailedModal" tabindex="-1" aria-labelledby="otpDeliveryFailedTitle" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header border-0 pb-0">
+                <div class="d-flex align-items-center gap-2">
+                    
+                    <div class="otp-failure-icon">
+                        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#d97706" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path>
+                            <line x1="12" y1="9" x2="12" y2="13"></line>
+                            <line x1="12" y1="17" x2="12.01" y2="17"></line>
+                        </svg>
+                    </div>
+                    <h5 class="modal-title m-0" id="otpDeliveryFailedTitle">
+                        Couldn't send your OTP
+                    </h5>
+                </div>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body pt-3">
+                
+                <div id="otpDeliveryFailedNumber">
+                    
+                </div>
+
+                <p id="otpDeliveryFailedMessage">
+                    We couldn't deliver the OTP. Try one of the options below.
+                </p>
+
+                <div class="d-grid gap-2">
+                    
+                    <button type="button"
+                            class="btn d-flex align-items-center justify-content-center otp-failure-btn otp-failure-btn--primary"
+                            id="otpFailureTryDifferentNumber">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"></path>
+                        </svg>
+                        Try a different number
+                    </button>
+
+                                                                    
+                        <a href="https://app.supertutor.in/auth/google"
+                           class="btn d-flex align-items-center justify-content-center otp-failure-btn otp-failure-btn--secondary"
+                           id="otpFailureGoogleSSO">
+                            <svg width="18" height="18" viewBox="0 0 48 48"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg>
+                            Sign in with Google instead
+                        </a>
+                                            
+                                        
+                    <button type="button"
+                            class="btn d-flex align-items-center justify-content-center otp-failure-btn otp-failure-btn--whatsapp"
+                            id="otpFailureSmsFallback">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path>
+                        </svg>
+                        Get OTP by SMS instead
+                    </button>
+                                    </div>
+
+                
+                <button type="button"
+                        class="otp-failure-will-wait"
+                        id="otpFailureWillWait"
+                        data-bs-dismiss="modal">
+                    I'll wait a bit longer
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Scripts (must load before footer which uses jQuery) -->
+<script src="https://app.supertutor.in/js/jquery-3.6.0.min.js"></script>
+<script src="https://app.supertutor.in/js/jquery-ui.min.js"></script>
+<script src="https://app.supertutor.in/js/bootstrap.bundle.min.js"></script>
+<script>var url = '';</script>
+
+
+<div id="shell-footer" class="shell-footer-host">
+                    <footer class="auth-static-footer">
+            <div>
+                <a href="https://app.supertutor.in/terms-of-services" target="_blank" rel="noopener">Terms</a>
+                <a href="https://app.supertutor.in/privacy-policy" target="_blank" rel="noopener">Privacy</a>
+                <a href="https://app.supertutor.in/contact_us">Contact</a>
+            </div>
+            <div>© 2026 Super Tutor. All rights reserved.</div>
+        </footer>
+    </div>
+
+<script src="https://app.supertutor.in/js/student_login.js?v=1790166922"></script>
+
+<script>
+    // Image carousel
+    let index = 0;
+    const images = document.querySelectorAll(".c-img");
+
+    if (images.length > 1) {
+        function changeSlide()
+        {
+            images[index].classList.remove("active");
+            index = (index + 1) % images.length;
+            images[index].classList.add("active");
+        }
+
+        setInterval(changeSlide, 6000);
+    }
+</script>
+
+</body>
+
+</html>
+
+

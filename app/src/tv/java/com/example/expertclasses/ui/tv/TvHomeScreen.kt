@@ -19,10 +19,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import com.example.expertclasses.data.model.Resource
-import com.example.expertclasses.data.model.StudyMaterial
 import com.example.expertclasses.data.model.Test
-import com.example.expertclasses.data.model.Video
 import com.example.expertclasses.theme.DeepBlue
 import com.example.expertclasses.theme.VibrantOrange
 import java.text.SimpleDateFormat
@@ -55,10 +52,7 @@ private val navItems = listOf(
  */
 @Composable
 fun TvHomeScreen(
-    videos: List<Video>         = emptyList(),
-    studyMaterials: List<StudyMaterial> = emptyList(),
-    resources: List<Resource>   = emptyList(),
-    tests: List<Test>           = emptyList(),
+    tests: List<Test> = emptyList(),
 ) {
     var selectedIndex by remember { mutableIntStateOf(0) }
 
@@ -91,9 +85,9 @@ fun TvHomeScreen(
                     .background(MaterialTheme.colorScheme.background),
             ) {
                 when (selectedIndex) {
-                    0 -> TvVideosScreen(videos)
-                    1 -> TvStudyScreen(studyMaterials)
-                    2 -> TvResourcesScreen(resources)
+                    0 -> TvVideosScreen()
+                    1 -> TvStudyScreen()
+                    2 -> TvResourcesScreen()
                     3 -> TvTestsScreen(tests)
                 }
             }

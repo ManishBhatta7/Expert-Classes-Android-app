@@ -24,9 +24,8 @@ data class AuthState(
     val otpCode: String = "",
     val verificationId: String? = null,
     val isOtpSent: Boolean = false,
-    val loginMode: String = "email", // "email" or "phone"
+    val loginMode: String = "phone", // "phone" or "email"
     val errorMessage: String? = null,
-    val showForgotPassword: Boolean = false,
 )
 
 class AuthViewModel : ViewModel() {
@@ -310,8 +309,21 @@ class AuthViewModel : ViewModel() {
             }
     }
 
-    fun onDismissForgotPassword() {
-        _state.value = _state.value.copy(showForgotPassword = false)
+    fun onSkipLogin() {
+        _state.value = _state.value.copy(isLoading = true)
+        auth.signInAnonymously()
+            .addOnCompleteListener {
+                _state.value = _state.value.copy(
+                    isLoading = false,
+                    isAuthenticated = true
+                )
+            }
+            .addOnFailureListener {
+                _state.value = _state.value.copy(
+                    isLoading = false,
+                    isAuthenticated = true
+                )
+            }
     }
 
     fun onLogout() {

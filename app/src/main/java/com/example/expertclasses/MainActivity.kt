@@ -9,8 +9,6 @@ import android.net.Uri
 import android.os.Build
 import android.os.Bundle
 import android.os.Environment
-import android.Manifest
-import android.content.pm.PackageManager
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.viewModels
@@ -19,13 +17,12 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
-import androidx.core.content.ContextCompat
 import androidx.core.content.FileProvider
 import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
 import androidx.lifecycle.lifecycleScope
-import androidx.activity.result.contract.ActivityResultContracts
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.expertclasses.data.model.AppVersion
+import com.example.expertclasses.data.model.QuizLaunchConfig
 import com.example.expertclasses.data.model.Test
 import com.example.expertclasses.data.repository.UpdateRepository
 import com.example.expertclasses.theme.ExpertClassesTheme
@@ -36,9 +33,7 @@ import com.example.expertclasses.ui.quiz.QuizScreen
 import com.example.expertclasses.ui.quiz.QuizViewModel
 import com.example.expertclasses.ui.update.UpdateDialog
 import com.google.firebase.Firebase
-import com.google.firebase.auth.auth
 import com.google.firebase.firestore.firestore
-import com.google.firebase.messaging.FirebaseMessaging
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import java.io.File
@@ -57,28 +52,26 @@ class MainActivity : ComponentActivity() {
     private var downloadId: Long = -1L
     private var downloadedApkFile: File? = null
 
-    private val requestPermissionLauncher = registerForActivityResult(
-        ActivityResultContracts.RequestPermission()
-    ) { _ -> }
 
-    private fun askNotificationPermission() {
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-            if (ContextCompat.checkSelfPermission(this, Manifest.permission.POST_NOTIFICATIONS) !=
-                PackageManager.PERMISSION_GRANTED
-            ) {
-                requestPermissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
-            }
-        }
-    }
+    private var pendingTargetTab = mutableIntStateOf(0)
 
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
         setIntent(intent)
+        val tab = intent.getIntExtra("target_tab", -1)
+        if (tab >= 0) {
+            pendingTargetTab.intValue = tab
+        }
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         val splashScreen = installSplashScreen()
         super.onCreate(savedInstanceState)
+
+        val tab = intent.getIntExtra("target_tab", -1)
+        if (tab >= 0) {
+            pendingTargetTab.intValue = tab
+        }
 
         // Firestore offline persistence
         try {
@@ -91,7 +84,6 @@ class MainActivity : ComponentActivity() {
             android.util.Log.e("MainActivity", "Error setting Firestore settings", e)
         }
 
-        askNotificationPermission()
 
         splashScreen.setKeepOnScreenCondition { keepSplash }
         lifecycleScope.launch {
@@ -109,31 +101,28 @@ class MainActivity : ComponentActivity() {
                     color = MaterialTheme.colorScheme.background,
                 ) {
                     val authState by authViewModel.state.collectAsState()
-                    var activeTest by remember { mutableStateOf<Test?>(null) }
+                    var activeQuizConfig by remember { mutableStateOf<QuizLaunchConfig?>(null) }
                     val update by pendingUpdate
                     val downloading by isDownloading
                     val progress by downloadProgress
 
-                    if (activeTest != null) {
+                    if (activeQuizConfig != null) {
                         val quizViewModel: QuizViewModel = viewModel()
                         QuizScreen(
-                            test = activeTest!!,
+                            test = activeQuizConfig!!.test,
                             viewModel = quizViewModel,
-                            onBack = { activeTest = null },
+                            isRevisionMode = activeQuizConfig!!.isRevisionMode,
+                            targetQuestionIds = activeQuizConfig!!.targetQuestionIds,
+                            customQuestions = activeQuizConfig!!.customQuestions,
+                            onBack = { activeQuizConfig = null },
                         )
                     } else if (authState.isAuthenticated) {
-                        LaunchedEffect(Unit) {
-                            FirebaseMessaging.getInstance().subscribeToTopic("all")
-                        }
-                        var initialTab by remember { mutableStateOf(0) }
-                        LaunchedEffect(intent) {
-                            val target = intent.getStringExtra("target_tab")
-                            if (target == "notice") initialTab = 4
-                        }
                         HomeScreen(
                             onLogout = { authViewModel.onLogout() },
-                            onStartTest = { test -> activeTest = test },
-                            initialTab = initialTab,
+                            onStartTest = { test, isRevision, weakIds, customQuestions ->
+                                activeQuizConfig = QuizLaunchConfig(test, isRevision, weakIds, customQuestions)
+                            },
+                            initialTab = pendingTargetTab.intValue,
                         )
                     } else {
                         LoginScreen(
@@ -148,6 +137,7 @@ class MainActivity : ComponentActivity() {
                             onSendOtpClick = authViewModel::sendOtp,
                             onVerifyOtpClick = authViewModel::verifyOtp,
                             onForgotPasswordClick = authViewModel::onForgotPasswordClick,
+                            onSkipLogin = authViewModel::onSkipLogin,
                         )
                     }
 

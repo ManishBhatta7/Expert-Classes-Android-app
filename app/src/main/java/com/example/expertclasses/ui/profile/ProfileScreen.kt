@@ -5,7 +5,6 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
@@ -16,13 +15,17 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewmodel.compose.viewModel
+import com.example.expertclasses.R
+import com.example.expertclasses.data.reminder.ReminderManager
 import com.example.expertclasses.theme.DeepBlue
 import com.example.expertclasses.theme.VibrantOrange
+import com.example.expertclasses.ui.reminder.ReminderSettingsDialog
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -31,11 +34,27 @@ fun ProfileScreen(
     onLogout: () -> Unit,
     viewModel: ProfileViewModel = viewModel()
 ) {
+    val context = LocalContext.current
     val state by viewModel.state.collectAsState()
 
     var nameInput by remember(state.name) { mutableStateOf(state.name) }
-    var phoneInput by remember(state.phone) { mutableStateOf(state.phone) }
     var isEditing by remember { mutableStateOf(false) }
+
+    var showReminderDialog by remember { mutableStateOf(false) }
+    var isReminderEnabled by remember { mutableStateOf(ReminderManager.isReminderEnabled(context)) }
+    val reminderTime = remember(showReminderDialog) { ReminderManager.getReminderTime(context) }
+
+    if (showReminderDialog) {
+        val (dueCount, isStreakPending) = ReminderManager.getCachedStats(context)
+        ReminderSettingsDialog(
+            onDismiss = {
+                showReminderDialog = false
+                isReminderEnabled = ReminderManager.isReminderEnabled(context)
+            },
+            dueCardsCount = dueCount,
+            isStreakPending = isStreakPending
+        )
+    }
 
     Scaffold(
         topBar = {
@@ -190,7 +209,7 @@ fun ProfileScreen(
                                 TextButton(
                                     onClick = {
                                         if (isEditing) {
-                                            viewModel.updateProfile(nameInput, phoneInput)
+                                            viewModel.updateProfile(nameInput, state.phone)
                                             isEditing = false
                                         } else {
                                             viewModel.clearMessages()
@@ -241,14 +260,13 @@ fun ProfileScreen(
 
                             Spacer(modifier = Modifier.height(12.dp))
 
-                            // Phone Field
+                            // Phone Field (Read Only)
                             OutlinedTextField(
-                                value = phoneInput,
-                                onValueChange = { phoneInput = it },
-                                label = { Text("Mobile Phone") },
+                                value = state.phone,
+                                onValueChange = {},
+                                label = { Text("Mobile Phone (Read only)") },
                                 leadingIcon = { Icon(Icons.Filled.Phone, contentDescription = null) },
-                                enabled = isEditing,
-                                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Phone),
+                                enabled = false,
                                 modifier = Modifier.fillMaxWidth(),
                                 singleLine = true
                             )
@@ -268,7 +286,87 @@ fun ProfileScreen(
                         }
                     }
 
-                    Spacer(modifier = Modifier.height(24.dp))
+                    Spacer(modifier = Modifier.height(20.dp))
+
+                    // Study & Revision Reminder Card
+                    Card(
+                        modifier = Modifier.fillMaxWidth(),
+                        shape = RoundedCornerShape(16.dp),
+                        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)
+                    ) {
+                        Column(modifier = Modifier.padding(16.dp)) {
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.SpaceBetween,
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                Row(
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    modifier = Modifier.weight(1f)
+                                ) {
+                                    Icon(
+                                        imageVector = Icons.Filled.NotificationsActive,
+                                        contentDescription = null,
+                                        tint = VibrantOrange,
+                                        modifier = Modifier.size(20.dp)
+                                    )
+                                    Spacer(modifier = Modifier.width(8.dp))
+                                    Text(
+                                        text = stringResource(R.string.reminder_title),
+                                        fontSize = 15.sp,
+                                        fontWeight = FontWeight.Bold,
+                                        color = MaterialTheme.colorScheme.onSurface
+                                    )
+                                }
+
+                                Switch(
+                                    checked = isReminderEnabled,
+                                    onCheckedChange = { enabled ->
+                                        isReminderEnabled = enabled
+                                        ReminderManager.setReminderEnabled(context, enabled)
+                                    },
+                                    colors = SwitchDefaults.colors(
+                                        checkedThumbColor = Color.White,
+                                        checkedTrackColor = VibrantOrange
+                                    )
+                                )
+                            }
+
+                            Spacer(modifier = Modifier.height(4.dp))
+
+                            Text(
+                                text = if (isReminderEnabled) {
+                                    stringResource(R.string.reminder_status_summary, ReminderManager.formatTime(reminderTime.first, reminderTime.second))
+                                } else {
+                                    stringResource(R.string.reminder_status_disabled)
+                                },
+                                fontSize = 13.sp,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+
+                            Spacer(modifier = Modifier.height(10.dp))
+
+                            OutlinedButton(
+                                onClick = { showReminderDialog = true },
+                                modifier = Modifier.fillMaxWidth(),
+                                shape = RoundedCornerShape(10.dp)
+                            ) {
+                                Icon(
+                                    imageVector = Icons.Filled.Schedule,
+                                    contentDescription = null,
+                                    modifier = Modifier.size(16.dp)
+                                )
+                                Spacer(modifier = Modifier.width(8.dp))
+                                Text(
+                                    text = "Configure Study Hour",
+                                    fontSize = 12.sp,
+                                    fontWeight = FontWeight.Medium
+                                )
+                            }
+                        }
+                    }
+
+                    Spacer(modifier = Modifier.height(20.dp))
 
                     // App Information & Logout Card
                     Card(

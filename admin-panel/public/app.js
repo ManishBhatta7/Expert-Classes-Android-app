@@ -126,9 +126,13 @@ async function loadDashboardData() {
     // We'll update the stat counts using the snapshot listeners to keep them real-time.
 }
 
-// Global students cache to resolve names/emails for results listing
+// Global caches to resolve names/emails/batches for listings
 let studentsCache = {};
+let batchesCache = {};
+let testsCache = {};
 let resultsCacheSnapshot = null;
+let flashcardsCacheSnapshot = null;
+let currentWeeklyReportMessage = "";
 
 // Helper function to force-refresh the results table display
 function refreshResultsTable() {
@@ -147,11 +151,13 @@ function refreshResultsTable() {
             // Fallback to cache lookup if studentName or studentEmail is not in result doc
             let studentName = data.studentName;
             let studentEmail = data.studentEmail;
+            let studentPhone = data.studentPhone || '';
             if (!studentName || studentName === 'Student') {
                 const cached = studentsCache[data.userId];
                 if (cached) {
                     studentName = cached.name;
                     studentEmail = cached.email || cached.phone;
+                    if (!studentPhone) studentPhone = cached.phone || '';
                 }
             }
             if (!studentName) studentName = 'Student';
@@ -166,6 +172,12 @@ function refreshResultsTable() {
                 const hasSubjective = data.subjectiveAnswers && Object.keys(data.subjectiveAnswers).length > 0;
                 statusBadge = hasSubjective ? '<span class="badge badge-warning">Needs Grading</span>' : '<span class="badge badge-success">Auto-Graded</span>';
             }
+            if (data.autoSubmitted) {
+                statusBadge += ' <span class="badge badge-timeout" title="Auto-submitted due to timer expiry">⏰ Timeout</span>';
+            }
+
+            const encName = encodeURIComponent(studentName);
+            const encPhone = encodeURIComponent(studentPhone);
 
             tbody.innerHTML += `
                 <tr>
@@ -177,8 +189,11 @@ function refreshResultsTable() {
                     <td><strong>${(data.score || 0).toFixed(1)}</strong></td>
                     <td>${statusBadge}</td>
                     <td style="display: flex; gap: 8px;">
-                        <button class="btn btn-outline" onclick="openGradingModal('${doc.id}')" style="padding: 5px 10px;">
+                        <button class="btn btn-outline" onclick="openGradingModal('${doc.id}')" style="padding: 5px 10px;" title="Grade Test">
                             <i class="fa-solid fa-pen-to-square"></i> Grade
+                        </button>
+                        <button class="btn btn-outline" onclick="openStudentWeeklyReportModal('${data.userId}', '${encName}', '${encPhone}')" style="padding: 5px 10px; color: #25D366;" title="Weekly WhatsApp Report">
+                            <i class="fa-brands fa-whatsapp"></i> Report
                         </button>
                         <button class="btn btn-outline" onclick="deleteDoc('results', '${doc.id}')" style="color:var(--danger-color); padding: 5px 10px;">✕</button>
                     </td>
@@ -212,10 +227,36 @@ function setupRealtimeListeners() {
     // Batches
     db.collection('batches').onSnapshot(snapshot => {
         document.getElementById('statBatches').innerText = snapshot.size;
+        batchesCache = {};
         const tbody = document.querySelector('#batchesTable tbody');
         tbody.innerHTML = '';
+
+        const flashBatchSelect = document.getElementById('flashcardBatch');
+        const flashFilterSelect = document.getElementById('flashcardBatchFilter');
+        if (flashBatchSelect) {
+            flashBatchSelect.innerHTML = '<option value="">Select Batch</option>';
+        }
+        if (flashFilterSelect) {
+            flashFilterSelect.innerHTML = '<option value="">All Batches</option>';
+        }
+
         snapshot.forEach(doc => {
             const data = doc.data();
+            batchesCache[doc.id] = data;
+
+            if (flashBatchSelect) {
+                const opt = document.createElement('option');
+                opt.value = doc.id;
+                opt.textContent = `${data.name} (${data.className} ${data.board})`;
+                flashBatchSelect.appendChild(opt);
+            }
+            if (flashFilterSelect) {
+                const opt = document.createElement('option');
+                opt.value = doc.id;
+                opt.textContent = data.name;
+                flashFilterSelect.appendChild(opt);
+            }
+
             tbody.innerHTML += `
                 <tr>
                     <td><strong>${data.name}</strong></td>
@@ -228,15 +269,22 @@ function setupRealtimeListeners() {
                 </tr>
             `;
         });
+
+        // Re-render flashcards table to update batch names
+        if (typeof renderFlashcardsTable === 'function') {
+            renderFlashcardsTable();
+        }
     });
 
     // Tests
     db.collection('tests').onSnapshot(snapshot => {
         document.getElementById('statTests').innerText = snapshot.size;
+        testsCache = {};
         const tbody = document.querySelector('#testsTable tbody');
         tbody.innerHTML = '';
         snapshot.forEach(doc => {
             const data = doc.data();
+            testsCache[doc.id] = { id: doc.id, ...data };
             const statusClass = data.status === 'published' ? 'badge-success' : 'badge-warning';
             tbody.innerHTML += `
                 <tr>
@@ -296,14 +344,39 @@ function setupRealtimeListeners() {
     // Resources
     db.collection('resources').onSnapshot(snapshot => {
         const tbody = document.querySelector('#resourcesTable tbody');
+        if (!tbody) return;
         tbody.innerHTML = '';
+        if (snapshot.empty) {
+            tbody.innerHTML = '<tr><td colspan="5" style="text-align:center; color:var(--text-muted); padding: 16px;">No announcements or notices posted yet.</td></tr>';
+            return;
+        }
         snapshot.forEach(doc => {
             const data = doc.data();
+            let catBadge = '';
+            if (data.isUrgent) {
+                catBadge = '<span class="badge badge-danger">🚨 Urgent</span>';
+            } else if (data.category === 'homework_reminder') {
+                catBadge = '<span class="badge badge-warning">⏰ Homework</span>';
+            } else if (data.category === 'schedule') {
+                catBadge = '<span class="badge" style="background:rgba(23,162,184,0.15); color:#17a2b8;">🗓️ Schedule</span>';
+            } else {
+                catBadge = '<span class="badge badge-success">📢 Notice</span>';
+            }
+
+            const batchName = (data.batchIds && data.batchIds.length > 0 && batchesCache && batchesCache[data.batchIds[0]])
+                ? batchesCache[data.batchIds[0]].name
+                : (data.batchIds && data.batchIds.length > 0 ? data.batchIds[0] : 'All Batches');
+
             tbody.innerHTML += `
                 <tr>
-                    <td><strong>${data.title}</strong></td>
-                    <td>${data.date}</td>
-                    <td>${data.content.substring(0, 30)}...</td>
+                    <td>${catBadge}</td>
+                    <td>
+                        <strong>${data.title}</strong>
+                        ${data.testId ? '<br><small style="color:var(--secondary-color); font-weight:600;"><i class="fa-solid fa-link"></i> Linked Test Attached</small>' : ''}
+                        <br><span style="font-size:0.8rem; color:var(--text-muted);">${(data.content || '').substring(0, 45)}...</span>
+                    </td>
+                    <td><span class="badge" style="background:rgba(26,60,110,0.1); color:var(--primary-color);">${batchName}</span></td>
+                    <td>${data.date || 'N/A'}</td>
                     <td>
                         <button class="btn btn-outline" onclick="deleteDoc('resources', '${doc.id}')" style="color:var(--danger-color); padding: 5px 10px;">Delete</button>
                     </td>
@@ -322,13 +395,18 @@ function setupRealtimeListeners() {
                 const data = doc.data();
                 if (data.uid) studentsCache[data.uid] = data;
                 if (data.phone) studentsCache[data.phone] = data;
+                const encName = encodeURIComponent(data.name || 'Student');
+                const encPhone = encodeURIComponent(data.phone || '');
                 tbody.innerHTML += `
                     <tr>
                         <td><strong>${data.name}</strong></td>
                         <td>${data.email}</td>
                         <td>${data.phone || '-'}</td>
                         <td>${data.batchName || '-'}</td>
-                        <td>
+                        <td style="display: flex; gap: 8px;">
+                            <button class="btn btn-outline" onclick="openStudentWeeklyReportModal('${data.uid || doc.id}', '${encName}', '${encPhone}')" style="padding: 5px 10px; color: var(--primary-color);" title="Generate 7-Day Performance Report">
+                                <i class="fa-solid fa-chart-line"></i> Report
+                            </button>
                             <button class="btn btn-outline" onclick="deleteDoc('users', '${doc.id}')" style="color:var(--danger-color); padding: 5px 10px;">Remove Profile</button>
                         </td>
                     </tr>
@@ -342,7 +420,17 @@ function setupRealtimeListeners() {
     // Results
     db.collection('results').orderBy('submittedAt', 'desc').onSnapshot(snapshot => {
         resultsCacheSnapshot = snapshot;
+        const statResultsElem = document.getElementById('statResults');
+        if (statResultsElem) statResultsElem.innerText = snapshot.size;
         refreshResultsTable();
+    });
+
+    // Flashcards
+    db.collection('flashcards').onSnapshot(snapshot => {
+        flashcardsCacheSnapshot = snapshot;
+        const statFlashElem = document.getElementById('statFlashcards');
+        if (statFlashElem) statFlashElem.innerText = snapshot.size;
+        renderFlashcardsTable();
     });
 }
 
@@ -379,6 +467,160 @@ document.getElementById('testForm').addEventListener('submit', async (e) => {
     e.target.reset();
 });
 
+// ----------------------------------------------------
+// Paper Studio Bulk Test Import
+// ----------------------------------------------------
+async function openImportPaperStudioModal() {
+    const sel = document.getElementById('paperStudioBatchSelect');
+    if (sel) {
+        sel.innerHTML = '<option value="">All Batches (Public to Enrolled Students)</option>';
+        try {
+            const snap = await db.collection('batches').get();
+            snap.forEach(doc => {
+                const b = doc.data();
+                sel.innerHTML += `<option value="${doc.id}">${b.name} (${b.className}th - ${b.board})</option>`;
+            });
+        } catch (e) {
+            console.warn("Could not load batches for import:", e);
+        }
+    }
+    const msg = document.getElementById('importStatusMessage');
+    if (msg) msg.style.display = 'none';
+    openModal('importPaperStudioModal');
+}
+
+// Auto-fill textarea when JSON file is chosen
+document.getElementById('paperStudioJsonFile')?.addEventListener('change', (e) => {
+    const file = e.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = (event) => {
+        document.getElementById('paperStudioJsonText').value = event.target.result;
+    };
+    reader.readAsText(file);
+});
+
+document.getElementById('importPaperStudioForm')?.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const btn = document.getElementById('btnSubmitImportPaperStudio');
+    const msg = document.getElementById('importStatusMessage');
+    const text = document.getElementById('paperStudioJsonText').value.trim();
+    const batchId = document.getElementById('paperStudioBatchSelect').value;
+
+    if (!text) {
+        alert("Please paste the Test JSON or select a JSON file.");
+        return;
+    }
+
+    let bundle;
+    try {
+        bundle = JSON.parse(text);
+    } catch (err) {
+        alert("Invalid JSON format: " + err.message);
+        return;
+    }
+
+    // Support both bundle formats: { test: {...}, questions: [...] } or direct questions array [...]
+    let testData = bundle.test || {};
+    let questionsList = bundle.questions || (Array.isArray(bundle) ? bundle : []);
+
+    if (questionsList.length === 0) {
+        alert("No questions found in this JSON data.");
+        return;
+    }
+
+    btn.disabled = true;
+    btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Importing...';
+    if (msg) {
+        msg.style.display = 'block';
+        msg.style.background = 'rgba(56, 189, 248, 0.15)';
+        msg.style.color = '#38bdf8';
+        msg.innerText = `Publishing test with ${questionsList.length} questions...`;
+    }
+
+    try {
+        const totalMarks = testData.totalMarks || questionsList.reduce((sum, q) => sum + (parseInt(q.marks) || 1), 0);
+        const finalBatchIds = batchId ? [batchId] : (testData.batchIds || []);
+
+        const testDoc = {
+            title: testData.title || "Imported Practice Test",
+            subject: testData.subject || "General",
+            className: testData.className || "Class 10",
+            duration: parseInt(testData.duration) || 30,
+            totalMarks: parseInt(totalMarks),
+            status: "published",
+            questionCount: questionsList.length,
+            batchIds: finalBatchIds,
+            dueDate: testData.dueDate || (Date.now() + 7 * 86400000),
+            createdAt: firebase.firestore.FieldValue.serverTimestamp()
+        };
+
+        const testRef = await db.collection('tests').add(testDoc);
+        const testId = testRef.id;
+
+        // Write questions to subcollection
+        // Firestore batches support up to 500 operations
+        let batch = db.batch();
+        let opCount = 0;
+
+        for (let i = 0; i < questionsList.length; i++) {
+            const q = questionsList[i];
+            const isMcq = (q.type === 'mcq') || (Array.isArray(q.options) && q.options.length >= 2);
+            const qDocRef = db.collection('tests').doc(testId).collection('questions').doc();
+
+            const questionDoc = {
+                text: q.text || q.body || "",
+                type: isMcq ? "mcq" : "subjective",
+                options: q.options || [],
+                correctAnswer: isMcq ? (q.correctAnswer !== undefined ? parseInt(q.correctAnswer) : 0) : -1,
+                modelAnswer: q.modelAnswer || "",
+                marks: parseInt(q.marks) || (isMcq ? 4 : 2),
+                negativeMarks: isMcq ? (q.negativeMarks !== undefined ? parseFloat(q.negativeMarks) : 1.0) : 0.0,
+                order: q.order !== undefined ? parseInt(q.order) : i,
+                imageUrl: q.imageUrl || null
+            };
+
+            batch.set(qDocRef, questionDoc);
+            opCount++;
+
+            if (opCount === 450) {
+                await batch.commit();
+                batch = db.batch();
+                opCount = 0;
+            }
+        }
+
+        if (opCount > 0) {
+            await batch.commit();
+        }
+
+        if (msg) {
+            msg.style.background = 'rgba(52, 211, 153, 0.15)';
+            msg.style.color = '#34d399';
+            msg.innerText = `✅ Test "${testDoc.title}" successfully created with ${questionsList.length} questions!`;
+        }
+
+        setTimeout(() => {
+            closeModal('importPaperStudioModal');
+            document.getElementById('importPaperStudioForm')?.reset();
+            if (msg) msg.style.display = 'none';
+        }, 1500);
+
+        alert(`✅ Test "${testDoc.title}" imported & published successfully!`);
+    } catch (error) {
+        console.error("Import error:", error);
+        alert("Failed to import test: " + error.message);
+        if (msg) {
+            msg.style.background = 'rgba(239, 68, 68, 0.15)';
+            msg.style.color = '#f87171';
+            msg.innerText = "❌ Error: " + error.message;
+        }
+    } finally {
+        btn.disabled = false;
+        btn.innerHTML = '<i class="fa-solid fa-cloud-arrow-up"></i> Import & Publish Test';
+    }
+});
+
 document.getElementById('studyForm').addEventListener('submit', async (e) => {
     e.preventDefault();
     const material = {
@@ -406,17 +648,130 @@ document.getElementById('videoForm').addEventListener('submit', async (e) => {
     e.target.reset();
 });
 
+function openResourceModal() {
+    const batchSelect = document.getElementById('resourceBatch');
+    if (batchSelect) {
+        batchSelect.innerHTML = '<option value="">All Batches (Global Broadcast)</option>';
+        Object.keys(batchesCache).forEach(id => {
+            const b = batchesCache[id];
+            batchSelect.innerHTML += `<option value="${id}">${b.name} (${b.className || 'General'})</option>`;
+        });
+    }
+
+    const testSelect = document.getElementById('resourceTest');
+    if (testSelect) {
+        testSelect.innerHTML = '<option value="">-- None (Information Only) --</option>';
+        Object.keys(testsCache).forEach(id => {
+            const t = testsCache[id];
+            testSelect.innerHTML += `<option value="${id}">${t.title} (${t.subject || 'All'})</option>`;
+        });
+    }
+
+    const dateInput = document.getElementById('resourceDate');
+    if (dateInput) {
+        const d = new Date();
+        const months = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+        dateInput.value = `${d.getDate()} ${months[d.getMonth()]} ${d.getFullYear()}`;
+    }
+
+    const urgentCheckbox = document.getElementById('resourceIsUrgent');
+    if (urgentCheckbox) urgentCheckbox.checked = false;
+
+    const categorySelect = document.getElementById('resourceCategory');
+    if (categorySelect) categorySelect.value = 'announcement';
+
+    openModal('resourceModal');
+}
+window.openResourceModal = openResourceModal;
+
+document.getElementById('resourceCategory')?.addEventListener('change', (e) => {
+    const cat = e.target.value;
+    const urgentCb = document.getElementById('resourceIsUrgent');
+    if (urgentCb && cat === 'urgent') {
+        urgentCb.checked = true;
+    }
+});
+
 document.getElementById('resourceForm').addEventListener('submit', async (e) => {
     e.preventDefault();
+    const batchId = document.getElementById('resourceBatch').value;
+    const category = document.getElementById('resourceCategory').value || 'announcement';
+    const testId = document.getElementById('resourceTest').value || '';
+    const isUrgent = document.getElementById('resourceIsUrgent').checked;
+
     const resource = {
-        title: document.getElementById('resourceTitle').value,
-        date: document.getElementById('resourceDate').value,
-        content: document.getElementById('resourceContent').value,
-        batchIds: []
+        title: document.getElementById('resourceTitle').value.trim(),
+        date: document.getElementById('resourceDate').value.trim(),
+        content: document.getElementById('resourceContent').value.trim(),
+        category: category,
+        batchIds: batchId ? [batchId] : [],
+        testId: testId,
+        isUrgent: isUrgent,
+        createdAt: Date.now()
     };
     await db.collection('resources').add(resource);
     closeModal('resourceModal');
     e.target.reset();
+    alert('✅ Notice broadcasted successfully to students!');
+});
+
+function openDailyQuestionModal() {
+    const dateInput = document.getElementById('dailyDate');
+    if (dateInput) {
+        const today = new Date();
+        const yyyy = today.getFullYear();
+        const mm = String(today.getMonth() + 1).padStart(2, '0');
+        const dd = String(today.getDate()).padStart(2, '0');
+        dateInput.value = `${yyyy}-${mm}-${dd}`;
+    }
+    openModal('dailyQuestionModal');
+}
+window.openDailyQuestionModal = openDailyQuestionModal;
+
+document.getElementById('dailyQuestionForm')?.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const btn = e.target.querySelector('button[type="submit"]');
+    if (btn) {
+        btn.disabled = true;
+        btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Publishing...';
+    }
+
+    try {
+        const date = document.getElementById('dailyDate').value;
+        const subject = document.getElementById('dailySubject').value;
+        const targetExam = document.getElementById('dailyExam').value;
+        const text = document.getElementById('dailyText').value.trim();
+        const optA = document.getElementById('dailyOptA').value.trim();
+        const optB = document.getElementById('dailyOptB').value.trim();
+        const optC = document.getElementById('dailyOptC').value.trim();
+        const optD = document.getElementById('dailyOptD').value.trim();
+        const correctAnswer = parseInt(document.getElementById('dailyCorrect').value, 10);
+        const explanation = document.getElementById('dailyExplanation').value.trim();
+
+        const dailyQuestion = {
+            date: date,
+            subject: subject,
+            targetExam: targetExam,
+            text: text,
+            options: [optA, optB, optC, optD],
+            correctAnswer: correctAnswer,
+            explanation: explanation,
+            createdAt: Date.now()
+        };
+
+        await db.collection('daily_questions').add(dailyQuestion);
+        closeModal('dailyQuestionModal');
+        e.target.reset();
+        alert('🎯 Question of the Day published successfully to student apps!');
+    } catch (error) {
+        console.error("Failed to publish Daily Question:", error);
+        alert("Error publishing Daily Question: " + error.message);
+    } finally {
+        if (btn) {
+            btn.disabled = false;
+            btn.innerHTML = '<i class="fa-solid fa-cloud-arrow-up"></i> Broadcast Question of the Day';
+        }
+    }
 });
 
 document.getElementById('broadcastForm').addEventListener('submit', async (e) => {
@@ -1164,6 +1519,9 @@ async function openGradingModal(resultId) {
         } else {
             statusHtml = '<span class="badge badge-warning">NEEDS GRADING</span>';
         }
+        if (result.autoSubmitted) {
+            statusHtml += ' <span class="badge badge-timeout" title="Auto-submitted due to timer expiry">⏰ Timeout</span>';
+        }
         document.getElementById('gradingStatusBadge').innerHTML = statusHtml;
         
         // Fetch test questions
@@ -1704,4 +2062,463 @@ async function saveTvPin() {
         statusEl.textContent = '❌ Failed to save PIN: ' + e.message;
     }
 }
+
+// ─────────────────────────────────────────────────────────────────────────────
+// Revision Flashcards Management
+// ─────────────────────────────────────────────────────────────────────────────
+
+function renderFlashcardsTable() {
+    const tbody = document.querySelector('#flashcardsTable tbody');
+    if (!tbody) return;
+    tbody.innerHTML = '';
+
+    if (!flashcardsCacheSnapshot || flashcardsCacheSnapshot.empty) {
+        tbody.innerHTML = '<tr><td colspan="6" style="text-align:center; color:var(--text-muted); padding: 16px;">No flashcards created yet. Click "New Flashcard" to create revision cards.</td></tr>';
+        return;
+    }
+
+    const filterBatchId = document.getElementById('flashcardBatchFilter')?.value || '';
+
+    let visibleCount = 0;
+    flashcardsCacheSnapshot.forEach(doc => {
+        const data = doc.data();
+        if (filterBatchId && data.batchId !== filterBatchId) {
+            return;
+        }
+        visibleCount++;
+
+        const batchObj = batchesCache[data.batchId];
+        const batchName = batchObj ? `${batchObj.name} (${batchObj.className})` : (data.batchId || 'All');
+        const isMistake = data.createdBy === 'mistake_bank';
+        const sourceBadge = isMistake 
+            ? '<span class="badge badge-warning" title="Auto-generated from student test mistake">⚠️ Mistake Bank</span>'
+            : '<span class="badge badge-success">Faculty Deck</span>';
+
+        const frontSnippet = (data.front || '').length > 60 ? (data.front.substring(0, 60) + '...') : (data.front || '-');
+        const backSnippet = (data.back || '').length > 60 ? (data.back.substring(0, 60) + '...') : (data.back || '-');
+
+        tbody.innerHTML += `
+            <tr>
+                <td style="max-width: 200px; word-break: break-word;"><strong>${frontSnippet}</strong></td>
+                <td style="max-width: 200px; word-break: break-word; color: var(--text-muted);">${backSnippet}</td>
+                <td><span class="badge" style="background:#EEF2F6; color:var(--primary-color);">${data.subject || 'General'}</span></td>
+                <td>${batchName}</td>
+                <td>${sourceBadge}</td>
+                <td>
+                    <button class="btn btn-outline" onclick="deleteDoc('flashcards', '${doc.id}')" style="color:var(--danger-color); padding: 5px 10px;">Delete</button>
+                </td>
+            </tr>
+        `;
+    });
+
+    if (visibleCount === 0) {
+        tbody.innerHTML = '<tr><td colspan="6" style="text-align:center; color:var(--text-muted); padding: 16px;">No flashcards found for selected batch.</td></tr>';
+    }
+}
+
+function filterFlashcards() {
+    renderFlashcardsTable();
+}
+
+// Flashcard Form Submit
+const flashcardFormElem = document.getElementById('flashcardForm');
+if (flashcardFormElem) {
+    flashcardFormElem.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const batchId = document.getElementById('flashcardBatch').value;
+        const subject = document.getElementById('flashcardSubject').value.trim();
+        const front = document.getElementById('flashcardFront').value.trim();
+        const back = document.getElementById('flashcardBack').value.trim();
+
+        if (!batchId || !front || !back) {
+            alert('Please fill out batch, prompt, and answer.');
+            return;
+        }
+
+        try {
+            await db.collection('flashcards').add({
+                batchId,
+                subject: subject || 'General',
+                front,
+                back,
+                createdBy: 'admin',
+                createdAt: Date.now()
+            });
+            closeModal('flashcardModal');
+            flashcardFormElem.reset();
+        } catch (err) {
+            alert('Failed to save flashcard: ' + err.message);
+        }
+    });
+}
+
+// ----------------------------------------------------
+// Paper Studio Bulk Flashcard Deck Import
+// ----------------------------------------------------
+async function openImportFlashcardsModal() {
+    const sel = document.getElementById('importFlashcardBatchSelect');
+    if (sel) {
+        sel.innerHTML = '<option value="">Use Batch from Deck (or All Batches)</option>';
+        try {
+            const snap = await db.collection('batches').get();
+            snap.forEach(doc => {
+                const b = doc.data();
+                sel.innerHTML += `<option value="${doc.id}">${b.name} (${b.className}th - ${b.board})</option>`;
+            });
+        } catch (e) {
+            console.warn("Could not load batches for flashcard import:", e);
+        }
+    }
+    const msg = document.getElementById('importFlashcardsStatusMessage');
+    if (msg) msg.style.display = 'none';
+    openModal('importFlashcardsModal');
+}
+
+// Auto-fill textarea when JSON file is chosen
+document.getElementById('flashcardsJsonFile')?.addEventListener('change', (e) => {
+    const file = e.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = (event) => {
+        document.getElementById('flashcardsJsonText').value = event.target.result;
+    };
+    reader.readAsText(file);
+});
+
+document.getElementById('importFlashcardsForm')?.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const btn = document.getElementById('btnSubmitImportFlashcards');
+    const msg = document.getElementById('importFlashcardsStatusMessage');
+    const text = document.getElementById('flashcardsJsonText').value.trim();
+    const batchOverride = document.getElementById('importFlashcardBatchSelect').value;
+
+    if (!text) {
+        alert("Please paste the Flashcard Deck JSON or select a JSON file.");
+        return;
+    }
+
+    let bundle;
+    try {
+        bundle = JSON.parse(text);
+    } catch (err) {
+        alert("Invalid JSON format: " + err.message);
+        return;
+    }
+
+    // Support both bundle formats: { deck: {...}, cards: [...] } or direct cards array [...]
+    const deckInfo = bundle.deck || {};
+    const cardsList = bundle.cards || (Array.isArray(bundle) ? bundle : []);
+
+    if (cardsList.length === 0) {
+        alert("No flashcards found in this JSON data.");
+        return;
+    }
+
+    btn.disabled = true;
+    btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Importing...';
+    if (msg) {
+        msg.style.display = 'block';
+        msg.style.background = 'rgba(245, 158, 11, 0.15)';
+        msg.style.color = '#f59e0b';
+        msg.innerText = `Publishing ${cardsList.length} revision flashcards...`;
+    }
+
+    try {
+        let batch = db.batch();
+        let opCount = 0;
+        const now = Date.now();
+
+        for (let i = 0; i < cardsList.length; i++) {
+            const card = cardsList[i];
+            const front = (card.front || "").trim();
+            const back = (card.back || "").trim();
+            if (!front && !back) continue;
+
+            const cardDocRef = db.collection('flashcards').doc();
+            const flashcardDoc = {
+                front: front || `Revision Card #${i + 1}`,
+                back: back || "Key revision concept",
+                subject: card.subject || deckInfo.subject || "General",
+                batchId: batchOverride || card.batchId || deckInfo.batchId || "",
+                testId: card.testId || "",
+                questionId: card.questionId || "",
+                createdBy: "admin",
+                createdAt: now
+            };
+
+            batch.set(cardDocRef, flashcardDoc);
+            opCount++;
+
+            if (opCount === 450) {
+                await batch.commit();
+                batch = db.batch();
+                opCount = 0;
+            }
+        }
+
+        if (opCount > 0) {
+            await batch.commit();
+        }
+
+        if (msg) {
+            msg.style.background = 'rgba(52, 211, 153, 0.15)';
+            msg.style.color = '#34d399';
+            msg.innerText = `✅ Successfully imported ${cardsList.length} revision flashcards!`;
+        }
+
+        setTimeout(() => {
+            closeModal('importFlashcardsModal');
+            document.getElementById('importFlashcardsForm')?.reset();
+            if (msg) msg.style.display = 'none';
+        }, 1500);
+
+        alert(`✅ Imported ${cardsList.length} flashcards to student revision!`);
+    } catch (error) {
+        console.error("Flashcard import error:", error);
+        alert("Failed to import flashcards: " + error.message);
+        if (msg) {
+            msg.style.background = 'rgba(239, 68, 68, 0.15)';
+            msg.style.color = '#f87171';
+            msg.innerText = "❌ Error: " + error.message;
+        }
+    } finally {
+        btn.disabled = false;
+        btn.innerHTML = '<i class="fa-solid fa-cloud-arrow-up"></i> Import & Publish Cards';
+    }
+});
+
+// ─────────────────────────────────────────────────────────────────────────────
+// Weekly Performance Report & WhatsApp Summary Card
+// ─────────────────────────────────────────────────────────────────────────────
+
+let currentComputedWeeklyReport = null;
+
+async function openStudentWeeklyReportModal(studentId, encodedStudentName, encodedStudentPhone) {
+    const studentName = decodeURIComponent(encodedStudentName || 'Student');
+    const studentPhone = decodeURIComponent(encodedStudentPhone || '');
+    const modalContent = document.getElementById('weeklyReportContent');
+    const whatsAppBtn = document.getElementById('btnSendWhatsAppParent');
+    const saveBtn = document.getElementById('btnSaveWeeklyReportFirestore');
+
+    if (!modalContent) return;
+
+    modalContent.innerHTML = `
+        <div style="text-align:center; padding: 30px;">
+            <i class="fa-solid fa-spinner fa-spin fa-2x" style="color: var(--primary-color);"></i>
+            <p style="margin-top: 10px; color: var(--text-muted);">Aggregating 7-day performance metrics for ${studentName}...</p>
+        </div>
+    `;
+
+    openModal('weeklyReportModal');
+
+    try {
+        const now = Date.now();
+        const weekAgo = now - 7 * 24 * 60 * 60 * 1000;
+
+        // Query results for this student
+        const resultsSnap = await db.collection('results').where('userId', '==', studentId).get();
+        const resultsList = [];
+        resultsSnap.forEach(doc => {
+            const data = doc.data();
+            resultsList.push({ id: doc.id, ...data });
+        });
+
+        // Filter last 7 days
+        const pastWeekResults = resultsList.filter(r => (r.submittedAt || 0) >= weekAgo);
+
+        // Flashcards reviewed count
+        let flashcardsReviewed = 0;
+        try {
+            const progressSnap = await db.collection('users').doc(studentId).collection('flashcard_progress').get();
+            progressSnap.forEach(doc => {
+                const p = doc.data();
+                if ((p.lastReviewedAt || 0) >= weekAgo) {
+                    flashcardsReviewed++;
+                }
+            });
+        } catch (e) {
+            console.warn('Could not load flashcard progress:', e);
+        }
+
+        const testsAttempted = pastWeekResults.length;
+        const totalScoreSum = pastWeekResults.reduce((acc, r) => acc + (r.score || 0), 0);
+        const avgScore = testsAttempted > 0 ? (totalScoreSum / testsAttempted) : 0;
+
+        const correctCount = pastWeekResults.reduce((acc, r) => acc + (r.correctCount || 0), 0);
+        const wrongCount = pastWeekResults.reduce((acc, r) => acc + (r.wrongCount || 0), 0);
+        const totalQuestions = pastWeekResults.reduce((acc, r) => acc + (r.totalQuestions || (r.correctCount + r.wrongCount) || 0), 0);
+
+        const totalAttemptedQs = correctCount + wrongCount;
+        const accuracy = totalAttemptedQs > 0 ? ((correctCount / totalAttemptedQs) * 100) : 0;
+
+        // Subject breakdown
+        const subjectMap = {};
+        pastWeekResults.forEach(test => {
+            const subj = test.subject || 'General';
+            if (!subjectMap[subj]) subjectMap[subj] = [];
+            subjectMap[subj].push(test);
+        });
+
+        const subjectItems = Object.entries(subjectMap).map(([subject, tests]) => {
+            const subjCorrect = tests.reduce((acc, t) => acc + (t.correctCount || 0), 0);
+            const subjWrong = tests.reduce((acc, t) => acc + (t.wrongCount || 0), 0);
+            const subjAttempted = subjCorrect + subjWrong;
+            const subjAccuracy = subjAttempted > 0 ? ((subjCorrect / subjAttempted) * 100) : 0;
+            return {
+                subject,
+                accuracy: subjAccuracy,
+                testsCount: tests.length,
+                isStrength: subjAccuracy >= 75.0
+            };
+        }).sort((a, b) => b.accuracy - a.accuracy);
+
+        const strengths = subjectItems.filter(s => s.accuracy >= 75.0).map(s => s.subject);
+        const weaknesses = subjectItems.filter(s => s.accuracy < 65.0).map(s => s.subject);
+
+        const startPeriod = new Date(weekAgo).toLocaleDateString('en-IN', { day: 'numeric', month: 'short' });
+        const endPeriod = new Date(now).toLocaleDateString('en-IN', { day: 'numeric', month: 'short' });
+        const periodText = `${startPeriod} - ${endPeriod}`;
+
+        currentComputedWeeklyReport = {
+            studentId,
+            studentName,
+            weekStart: weekAgo,
+            weekEnd: now,
+            testsAttempted,
+            avgScore,
+            accuracy,
+            strengths,
+            weaknesses,
+            totalQuestionsSolved: totalQuestions,
+            correctCount,
+            wrongCount,
+            flashcardsReviewed,
+            subjectAccuracies: Object.fromEntries(subjectItems.map(s => [s.subject, s.accuracy])),
+            generatedAt: now
+        };
+
+        // Build WhatsApp message
+        let whatsAppMsg = `📊 *EXPERT CLASSES ROURKELA*\n` +
+                          `*Weekly Student Performance Report*\n` +
+                          `━━━━━━━━━━━━━━━━━━━━━━━━\n` +
+                          `👤 *Student:* ${studentName}\n` +
+                          `📅 *Period:* ${periodText}\n\n` +
+                          `📝 *Tests Attempted:* ${testsAttempted}\n` +
+                          `🎯 *Overall Accuracy:* ${accuracy.toFixed(1)}%\n` +
+                          `🏆 *Average Score:* ${avgScore.toFixed(1)} marks\n` +
+                          `⚡ *Questions Solved:* ${totalQuestions} (${correctCount} Correct, ${wrongCount} Mistakes)\n` +
+                          `🔄 *Flashcards Mastered:* ${flashcardsReviewed} reviews\n\n`;
+
+        if (subjectItems.length > 0) {
+            whatsAppMsg += `📚 *Subject Performance:*\n`;
+            subjectItems.forEach(item => {
+                const status = item.accuracy >= 75.0 ? '⭐ Strong' : (item.accuracy >= 60.0 ? '✓ Good' : '⚠️ Needs Practice');
+                whatsAppMsg += `• *${item.subject}:* ${item.accuracy.toFixed(1)}% (${status})\n`;
+            });
+            whatsAppMsg += `\n`;
+        }
+
+        if (weaknesses.length > 0) {
+            whatsAppMsg += `💡 *Faculty Recommendation:*\n` +
+                           `Focus extra revision on ${weaknesses.join(', ')}. Review your Mistake Bank flashcards daily.\n\n`;
+        } else if (testsAttempted > 0) {
+            whatsAppMsg += `💡 *Faculty Recommendation:*\n` +
+                           `Excellent consistency this week! Keep maintaining high accuracy in upcoming mock tests.\n\n`;
+        } else {
+            whatsAppMsg += `💡 *Faculty Recommendation:*\n` +
+                           `No mock tests were attempted this week. Please make sure to attempt homework and practice tests.\n\n`;
+        }
+
+        whatsAppMsg += `_Expert Classes — Learn Today. Lead Tomorrow._`;
+        currentWeeklyReportMessage = whatsAppMsg;
+
+        // Render HTML UI Card
+        let subjectTagsHtml = subjectItems.map(s => {
+            const badgeClass = s.accuracy >= 75 ? 'badge-success' : (s.accuracy >= 60 ? 'badge-warning' : 'badge-danger');
+            return `<span class="badge ${badgeClass}" style="margin: 3px;">${s.subject}: ${s.accuracy.toFixed(1)}%</span>`;
+        }).join('') || '<span style="color:var(--text-muted); font-size:0.85rem;">No subject tests this week</span>';
+
+        modalContent.innerHTML = `
+            <div style="background: #F1F5F9; border-radius: 8px; padding: 14px; margin-bottom: 14px;">
+                <div style="display:flex; justify-content:space-between; align-items:center;">
+                    <div>
+                        <h4 style="margin:0; font-size:1.1rem; color:var(--primary-color);">${studentName}</h4>
+                        <span style="font-size:0.8rem; color:var(--text-muted);">${periodText} • Contact: ${studentPhone || 'N/A'}</span>
+                    </div>
+                    <div style="text-align:right;">
+                        <span style="font-size:1.4rem; font-weight:700; color: ${accuracy >= 75 ? 'var(--success-color)' : (accuracy >= 60 ? 'var(--secondary-color)' : 'var(--danger-color)')};">
+                            ${accuracy.toFixed(1)}%
+                        </span>
+                        <div style="font-size:0.75rem; color:var(--text-muted);">Accuracy</div>
+                    </div>
+                </div>
+            </div>
+
+            <div style="display:grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 14px;">
+                <div style="background:white; border:1px solid var(--border-color); border-radius:6px; padding:10px; text-align:center;">
+                    <div style="font-size:1.2rem; font-weight:700; color:var(--text-main);">${testsAttempted}</div>
+                    <div style="font-size:0.75rem; color:var(--text-muted);">Tests Attempted</div>
+                </div>
+                <div style="background:white; border:1px solid var(--border-color); border-radius:6px; padding:10px; text-align:center;">
+                    <div style="font-size:1.2rem; font-weight:700; color:var(--text-main);">${avgScore.toFixed(1)}</div>
+                    <div style="font-size:0.75rem; color:var(--text-muted);">Avg Score</div>
+                </div>
+                <div style="background:white; border:1px solid var(--border-color); border-radius:6px; padding:10px; text-align:center;">
+                    <div style="font-size:1.2rem; font-weight:700; color:var(--text-main);">${flashcardsReviewed}</div>
+                    <div style="font-size:0.75rem; color:var(--text-muted);">Cards Mastered</div>
+                </div>
+            </div>
+
+            <div style="margin-bottom: 14px;">
+                <div style="font-size:0.85rem; font-weight:600; margin-bottom:6px;">Subject Accuracy</div>
+                <div>${subjectTagsHtml}</div>
+            </div>
+
+            <div style="margin-bottom: 10px;">
+                <div style="font-size:0.85rem; font-weight:600; margin-bottom:4px;">WhatsApp Message Preview</div>
+                <textarea readonly class="form-control" rows="6" style="font-family:monospace; font-size:0.8rem; background:#FAFAFA; resize:none;">${whatsAppMsg}</textarea>
+            </div>
+        `;
+
+        // Configure WhatsApp link
+        let cleanPhone = studentPhone.replace(/\D/g, '');
+        if (cleanPhone.length === 10) cleanPhone = '91' + cleanPhone;
+        const waUrl = cleanPhone 
+            ? `https://web.whatsapp.com/send?phone=${cleanPhone}&text=${encodeURIComponent(whatsAppMsg)}`
+            : `https://wa.me/?text=${encodeURIComponent(whatsAppMsg)}`;
+        
+        whatsAppBtn.href = waUrl;
+
+        // Configure Save Report button
+        saveBtn.onclick = async () => {
+            try {
+                saveBtn.disabled = true;
+                saveBtn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Saving...';
+                await db.collection('weekly_reports').add(currentComputedWeeklyReport);
+                saveBtn.innerHTML = '<i class="fa-solid fa-check"></i> Saved!';
+                setTimeout(() => {
+                    saveBtn.disabled = false;
+                    saveBtn.innerHTML = '<i class="fa-solid fa-cloud-arrow-up"></i> Save Report';
+                }, 2000);
+            } catch (err) {
+                alert('Failed to save report: ' + err.message);
+                saveBtn.disabled = false;
+                saveBtn.innerHTML = '<i class="fa-solid fa-cloud-arrow-up"></i> Save Report';
+            }
+        };
+
+    } catch (err) {
+        modalContent.innerHTML = `<p style="color:var(--danger-color); padding: 15px;">Failed to load weekly report: ${err.message}</p>`;
+    }
+}
+
+function copyWeeklyReportWhatsApp() {
+    if (!currentWeeklyReportMessage) return;
+    navigator.clipboard.writeText(currentWeeklyReportMessage).then(() => {
+        alert('Weekly Performance Report copied to clipboard! You can paste it into WhatsApp.');
+    }).catch(() => {
+        alert('Could not copy automatically. Please select the text in preview and copy.');
+    });
+}
+
 

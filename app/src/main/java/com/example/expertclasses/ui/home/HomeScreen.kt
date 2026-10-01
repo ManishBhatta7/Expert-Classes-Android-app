@@ -1,68 +1,60 @@
 package com.example.expertclasses.ui.home
 
-import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.Assignment
+import androidx.compose.material.icons.automirrored.filled.TrendingUp
 import androidx.compose.material.icons.filled.AccountCircle
-import androidx.compose.material.icons.filled.Assignment
-import androidx.compose.material.icons.filled.Book
-import androidx.compose.material.icons.filled.Chat
-import androidx.compose.material.icons.filled.Info
-import androidx.compose.material.icons.filled.PlayCircle
-import androidx.compose.material.icons.filled.TrendingUp
+import androidx.compose.material.icons.filled.AutoAwesome
+import androidx.compose.material.icons.filled.CloudOff
+import androidx.compose.material.icons.filled.Notifications
 import androidx.compose.material3.*
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.collectAsState
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableIntStateOf
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
+import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import com.example.expertclasses.R
-import com.example.expertclasses.theme.*
-import com.example.expertclasses.ui.chat.ChatScreen
-import com.example.expertclasses.ui.chat.ChatViewModel
-import com.example.expertclasses.ui.tabs.*
-
-import com.example.expertclasses.data.model.Test as TestModel
-
 import androidx.lifecycle.viewmodel.compose.viewModel
-import androidx.compose.runtime.collectAsState
+import com.example.expertclasses.R
+import com.example.expertclasses.data.model.Test as TestModel
+import com.example.expertclasses.theme.*
+import com.example.expertclasses.ui.tabs.*
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun HomeScreen(
     onLogout: () -> Unit,
-    onStartTest: (TestModel) -> Unit = {},
+    onStartTest: (TestModel, Boolean, List<String>, List<com.example.expertclasses.data.model.Question>) -> Unit = { _, _, _, _ -> },
     viewModel: HomeViewModel = viewModel(),
     initialTab: Int = 0
 ) {
     val tests by viewModel.tests.collectAsState()
+    val testResults by viewModel.testResults.collectAsState()
     val studyMaterials by viewModel.studyMaterials.collectAsState()
     val videos by viewModel.videos.collectAsState()
     val resources by viewModel.resources.collectAsState()
-    val testResults by viewModel.testResults.collectAsState()
+    val studyStreak by viewModel.studyStreak.collectAsState()
+
+    val isOnline by viewModel.isOnline.collectAsState()
+    val downloadedTestIds by viewModel.downloadedTestIds.collectAsState()
+    val downloadingTestIds by viewModel.downloadingTestIds.collectAsState()
+    val pendingCount by viewModel.pendingCount.collectAsState()
+    val isSyncing by viewModel.isSyncing.collectAsState()
+
+    val dailyQuestion by viewModel.dailyQuestion.collectAsState()
+    val dailyAttempt by viewModel.dailyAttempt.collectAsState()
+    val starredQuestionIds by viewModel.starredQuestionIds.collectAsState()
 
     var selectedTab by remember(initialTab) { mutableIntStateOf(initialTab) }
-    var showChatScreen by remember { mutableStateOf(false) }
-    var showPracticeGenerator by remember { mutableStateOf(false) }
     var showProfileScreen by remember { mutableStateOf(false) }
-    
+    var showNoticesSheet by remember { mutableStateOf(false) }
+
     val tabs = listOf(
-        Pair(R.string.tab_tests, Icons.Filled.Assignment),
-        Pair(R.string.tab_study, Icons.Filled.Book),
-        Pair(R.string.tab_videos, Icons.Filled.PlayCircle),
-        Pair(R.string.tab_progress, Icons.Filled.TrendingUp),
-        Pair(R.string.tab_resources, Icons.Filled.Info)
+        Pair(R.string.tab_homework, Icons.AutoMirrored.Filled.Assignment),
+        Pair(R.string.tab_revision, Icons.Filled.AutoAwesome),
+        Pair(R.string.tab_progress, Icons.AutoMirrored.Filled.TrendingUp)
     )
 
     if (showProfileScreen) {
@@ -70,40 +62,66 @@ fun HomeScreen(
             onBack = { showProfileScreen = false },
             onLogout = onLogout
         )
-    } else if (showChatScreen) {
-        ChatScreen(onBack = { showChatScreen = false })
-    } else if (showPracticeGenerator) {
-        PracticeGeneratorScreen(onBack = { showPracticeGenerator = false })
     } else {
         Scaffold(
             topBar = {
                 TopAppBar(
-                    title = { 
-                        Text(
-                            stringResource(R.string.app_name),
-                            fontWeight = FontWeight.Bold,
-                            color = MaterialTheme.colorScheme.onPrimary
-                        ) 
+                    title = {
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Text(
+                                stringResource(R.string.app_name),
+                                fontWeight = FontWeight.Bold,
+                                color = MaterialTheme.colorScheme.onPrimary
+                            )
+                            if (!isOnline) {
+                                Spacer(modifier = Modifier.width(8.dp))
+                                Surface(
+                                    shape = RoundedCornerShape(12.dp),
+                                    color = MaterialTheme.colorScheme.error.copy(alpha = 0.85f)
+                                ) {
+                                    Row(
+                                        modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp),
+                                        verticalAlignment = Alignment.CenterVertically
+                                    ) {
+                                        Icon(
+                                            Icons.Filled.CloudOff,
+                                            contentDescription = null,
+                                            modifier = Modifier.size(12.dp),
+                                            tint = White
+                                        )
+                                        Spacer(modifier = Modifier.width(3.dp))
+                                        Text(
+                                            "Offline",
+                                            style = MaterialTheme.typography.labelSmall,
+                                            color = White,
+                                            fontWeight = FontWeight.Bold
+                                        )
+                                    }
+                                }
+                            }
+                        }
                     },
                     actions = {
-                        val chatViewModel: ChatViewModel = viewModel()
-                        val chatState by chatViewModel.state.collectAsState()
-                        
-                        Box(modifier = Modifier.padding(end = 4.dp)) {
-                            IconButton(onClick = { showChatScreen = true }) {
-                                Icon(Icons.Filled.Chat, contentDescription = "Chat", tint = MaterialTheme.colorScheme.onPrimary)
-                            }
-                            if (chatState.unreadByStudent) {
-                                Box(
-                                    modifier = Modifier
-                                        .size(10.dp)
-                                        .clip(CircleShape)
-                                        .background(VibrantOrange)
-                                        .align(Alignment.TopEnd)
+                        IconButton(onClick = { showNoticesSheet = true }) {
+                            BadgedBox(
+                                badge = {
+                                    if (resources.isNotEmpty()) {
+                                        Badge(
+                                            containerColor = VibrantOrange,
+                                            contentColor = White
+                                        ) {
+                                            Text("${resources.size}")
+                                        }
+                                    }
+                                }
+                            ) {
+                                Icon(
+                                    Icons.Filled.Notifications,
+                                    contentDescription = "Announcements",
+                                    tint = MaterialTheme.colorScheme.onPrimary
                                 )
                             }
                         }
-
                         IconButton(onClick = { showProfileScreen = true }) {
                             Icon(
                                 Icons.Filled.AccountCircle,
@@ -148,15 +166,47 @@ fun HomeScreen(
                 when (selectedTab) {
                     0 -> TestsScreen(
                         tests = tests,
-                        onStartTest = onStartTest,
-                        onOpenPracticeGenerator = { showPracticeGenerator = true }
+                        testResults = testResults,
+                        studyStreak = studyStreak,
+                        notices = resources,
+                        dailyQuestion = dailyQuestion,
+                        dailyAttempt = dailyAttempt,
+                        isOnline = isOnline,
+                        downloadedTestIds = downloadedTestIds,
+                        downloadingTestIds = downloadingTestIds,
+                        pendingCount = pendingCount,
+                        isSyncing = isSyncing,
+                        onDownloadTest = { test -> viewModel.downloadTest(test) },
+                        onDeleteDownload = { testId -> viewModel.deleteDownloadedTest(testId) },
+                        onSyncPending = { viewModel.syncPendingResults() },
+                        onSubmitDailyAttempt = { q, opt -> viewModel.submitDailyAttempt(q, opt) },
+                        starredQuestionIds = starredQuestionIds,
+                        onToggleStarDaily = { q -> viewModel.toggleStarDailyQuestion(q) },
+                        onViewAllNotices = { showNoticesSheet = true },
+                        onStartTest = onStartTest
                     )
-                    1 -> StudyScreen(studyMaterials)
-                    2 -> VideosScreen(videos)
-                    3 -> ProgressScreen(testResults)
-                    4 -> ResourcesScreen(resources)
+                    1 -> RevisionScreen(
+                        studyMaterials = studyMaterials,
+                        videos = videos,
+                        resources = resources,
+                        onStartTest = onStartTest
+                    )
+                    2 -> ProgressScreen(
+                        results = testResults,
+                        tests = tests,
+                        onStartTest = { t, isRev, weakIds -> onStartTest(t, isRev, weakIds, emptyList()) }
+                    )
                 }
             }
+        }
+
+        if (showNoticesSheet) {
+            AnnouncementsBottomSheet(
+                notices = resources,
+                tests = tests,
+                onStartTest = { t -> onStartTest(t, false, emptyList(), emptyList()) },
+                onDismiss = { showNoticesSheet = false }
+            )
         }
     }
 }

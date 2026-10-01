@@ -3,7 +3,6 @@ import java.util.Properties
 plugins {
   alias(libs.plugins.android.application)
   alias(libs.plugins.compose.compiler)
-  alias(libs.plugins.kotlin.serialization)
   alias(libs.plugins.google.services)
 }
 
@@ -103,9 +102,6 @@ dependencies {
   androidTestImplementation(libs.androidx.compose.ui.test.junit4)
   debugImplementation(libs.androidx.compose.ui.test.manifest)
 
-  // Navigation
-  implementation(libs.androidx.navigation.compose)
-
   // Image Loading
   implementation(libs.coil.compose)
   implementation(libs.coil.network)
@@ -114,7 +110,6 @@ dependencies {
   implementation(platform(libs.firebase.bom))
   implementation(libs.firebase.auth)
   implementation(libs.firebase.firestore)
-  implementation(libs.firebase.messaging)
 
   // Testing
   testImplementation(libs.junit)

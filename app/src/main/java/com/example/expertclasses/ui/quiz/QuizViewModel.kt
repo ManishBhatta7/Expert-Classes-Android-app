@@ -2,15 +2,14 @@ package com.example.expertclasses.ui.quiz
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.example.expertclasses.data.model.Flashcard
 import com.example.expertclasses.data.model.Question
+import com.example.expertclasses.data.model.StarredQuestion
 import com.example.expertclasses.data.model.Test
 import com.example.expertclasses.data.model.TestResult
 import com.example.expertclasses.data.repository.FirestoreRepository
 import com.google.firebase.Firebase
 import com.google.firebase.auth.auth
-import android.net.Uri
-import android.content.ContentResolver
-import android.webkit.MimeTypeMap
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -32,13 +31,20 @@ data class QuizUiState(
     val attemptCount: Int = 0,
     val maxAttempts: Int = 3,
     val timeRemainingSeconds: Int = 0,
+    val totalDurationSeconds: Int = 0, // Original total time for progress bar calculation
     val isSubmitted: Boolean = false,
+    val isAutoSubmitted: Boolean = false, // True when time expired and test auto-submitted
     val result: TestResult? = null,
     val error: String? = null,
     val uploadError: String? = null,
     val outOfAppCount: Int = 0,
     val questionTimeSpent: Map<Int, Int> = emptyMap(),
-    val flaggedQuestions: Set<Int> = emptySet()
+    val flaggedQuestions: Set<Int> = emptySet(),
+    val tickSoundPlayed: Boolean = false, // True after 60-second warning tick triggered
+    val isRevisionMode: Boolean = false,
+    val targetQuestionCount: Int = 0,
+    val originalTotalMarks: Int = 0,
+    val starredQuestionIds: Set<String> = emptySet()
 )
 
 class QuizViewModel(application: android.app.Application) : androidx.lifecycle.AndroidViewModel(application) {
@@ -48,34 +54,114 @@ class QuizViewModel(application: android.app.Application) : androidx.lifecycle.A
     
     private var timerJob: Job? = null
 
-    fun loadTest(test: Test) {
+    fun loadTest(
+        test: Test,
+        isRevisionMode: Boolean = false,
+        targetQuestionIds: List<String> = emptyList(),
+        customQuestions: List<Question> = emptyList()
+    ) {
         viewModelScope.launch {
             _state.value = QuizUiState() // Reset state fully on load
-            _state.update { it.copy(isLoading = true, test = test, timeRemainingSeconds = test.duration * 60) }
             
-            val attemptCount = repository.getAttemptCount(test.id)
-            if (attemptCount >= 3) {
+            val attemptCount = if (customQuestions.isNotEmpty()) 0 else repository.getAttemptCount(test.id)
+            if (!isRevisionMode && attemptCount >= 3) {
                 _state.update { it.copy(isLoading = false, error = "Maximum attempts reached. Only 3 attempts allowed per test.") }
                 return@launch
             }
 
-            val questions = repository.getQuestions(test.id)
-            if (questions.isEmpty()) {
+            val allQuestions = if (customQuestions.isNotEmpty()) customQuestions else repository.getQuestions(test.id)
+            if (allQuestions.isEmpty()) {
                 _state.update { it.copy(isLoading = false, error = "No questions found for this test.") }
                 return@launch
             }
             
-            // Scramble (shuffle) questions if this is a re-attempt (attemptCount > 0)
-            val finalQuestions = if (attemptCount > 0) questions.shuffled() else questions
+            // If in revision mode and specific target weak questions were requested, filter to them
+            val questions = if (isRevisionMode && targetQuestionIds.isNotEmpty()) {
+                val filtered = allQuestions.filter { q ->
+                    targetQuestionIds.contains(q.id) || targetQuestionIds.contains("q_${q.order}")
+                }
+                if (filtered.isNotEmpty()) filtered else allQuestions
+            } else {
+                allQuestions
+            }
             
+            // Adjust duration proportionally for revision drills if filtered
+            val durationMinutes = if (isRevisionMode && questions.size < allQuestions.size) {
+                maxOf(3, (test.duration * questions.size) / maxOf(1, allQuestions.size))
+            } else {
+                test.duration
+            }
+            val totalSecs = durationMinutes * 60
+
+            _state.update {
+                it.copy(
+                    isLoading = true,
+                    test = test,
+                    timeRemainingSeconds = totalSecs,
+                    totalDurationSeconds = totalSecs,
+                    isRevisionMode = isRevisionMode,
+                    targetQuestionCount = questions.size,
+                    originalTotalMarks = test.totalMarks
+                )
+            }
+            
+            // Scramble (shuffle) questions if this is a re-attempt (attemptCount > 0 or revision mode)
+            val finalQuestions = if (attemptCount > 0 || isRevisionMode) questions.shuffled() else questions
+            
+            val uid = Firebase.auth.currentUser?.uid ?: ""
+            val existingStarred = if (uid.isNotBlank()) {
+                repository.getStarredQuestionIds(uid)
+            } else emptySet()
+
             _state.update { it.copy(
                 isLoading = false, 
                 questions = finalQuestions,
-                attemptCount = attemptCount
+                attemptCount = attemptCount,
+                starredQuestionIds = existingStarred
             ) }
             
-            loadBackupState(getApplication(), test.id)
+            if (!isRevisionMode) {
+                loadBackupState(getApplication(), test.id)
+            }
             startTimer()
+        }
+    }
+
+    fun toggleStarQuestion(questionIndex: Int) {
+        val currentState = _state.value
+        val question = currentState.questions.getOrNull(questionIndex) ?: return
+        val qId = question.id.ifBlank { "q_$questionIndex" }
+        val uid = Firebase.auth.currentUser?.uid ?: "offline_user"
+
+        val isCurrentlyStarred = currentState.starredQuestionIds.contains(qId)
+        val newStarred = currentState.starredQuestionIds.toMutableSet()
+
+        if (isCurrentlyStarred) {
+            newStarred.remove(qId)
+            _state.update { it.copy(starredQuestionIds = newStarred) }
+            viewModelScope.launch {
+                repository.unstarQuestion(uid, qId)
+            }
+        } else {
+            newStarred.add(qId)
+            _state.update { it.copy(starredQuestionIds = newStarred) }
+            val starredQ = StarredQuestion(
+                id = "${uid}_$qId",
+                userId = uid,
+                testId = currentState.test.id,
+                testTitle = currentState.test.title,
+                questionId = qId,
+                subject = currentState.test.subject.ifBlank { "General" },
+                questionText = question.text,
+                options = question.options,
+                correctAnswer = question.correctAnswer,
+                modelAnswer = question.modelAnswer,
+                imageUrl = question.imageUrl,
+                starredAt = System.currentTimeMillis()
+            )
+            viewModelScope.launch {
+                repository.starQuestion(starredQ)
+            }
         }
     }
 
@@ -91,13 +177,20 @@ class QuizViewModel(application: android.app.Application) : androidx.lifecycle.A
                     val newTimeSpent = state.questionTimeSpent.toMutableMap()
                     val currentIndex = state.currentIndex
                     newTimeSpent[currentIndex] = (newTimeSpent[currentIndex] ?: 0) + 1
-                    state.copy(timeRemainingSeconds = newTime, questionTimeSpent = newTimeSpent)
+                    // Trigger tick sound notification when exactly 60 seconds remain
+                    val shouldTriggerTick = !state.tickSoundPlayed && newTime <= 60 && newTime > 0
+                    state.copy(
+                        timeRemainingSeconds = newTime,
+                        questionTimeSpent = newTimeSpent,
+                        tickSoundPlayed = state.tickSoundPlayed || shouldTriggerTick
+                    )
                 }
                 if (timeRemaining % 5 == 0) {
                     saveBackupState(getApplication())
                 }
             }
             if (!_state.value.isSubmitted && _state.value.timeRemainingSeconds <= 0) {
+                _state.update { it.copy(isAutoSubmitted = true) }
                 submitTest()
             }
         }
@@ -116,6 +209,15 @@ class QuizViewModel(application: android.app.Application) : androidx.lifecycle.A
         saveBackupState(getApplication())
     }
 
+    fun clearAnswer(questionIndex: Int) {
+        _state.update { state ->
+            val newAnswers = state.answers.toMutableMap()
+            newAnswers.remove(questionIndex)
+            state.copy(answers = newAnswers)
+        }
+        saveBackupState(getApplication())
+    }
+
     fun enterSubjectiveAnswer(questionIndex: Int, answerText: String) {
         _state.update { state ->
             val newSubjectiveAnswers = state.subjectiveAnswers.toMutableMap()
@@ -123,71 +225,6 @@ class QuizViewModel(application: android.app.Application) : androidx.lifecycle.A
             state.copy(subjectiveAnswers = newSubjectiveAnswers)
         }
         saveBackupState(getApplication())
-    }
-
-    fun uploadAnswerFile(questionIndex: Int, uri: Uri, contentResolver: ContentResolver) {
-        viewModelScope.launch {
-            _state.update { state ->
-                val newLoading = state.uploadingQuestions.toMutableSet()
-                newLoading.add(questionIndex)
-                state.copy(uploadingQuestions = newLoading, uploadError = null)
-            }
-            try {
-                val user = Firebase.auth.currentUser
-                val userId = user?.uid ?: "anonymous"
-                var studentName = user?.displayName ?: ""
-                
-                if (studentName.isBlank() && user != null) {
-                    try {
-                        val doc = com.google.firebase.firestore.FirebaseFirestore.getInstance()
-                            .collection("users").document(userId).get().await()
-                        if (doc.exists()) {
-                            studentName = doc.getString("name") ?: ""
-                        }
-                    } catch (e: Exception) {
-                        // ignore and fallback
-                    }
-                }
-                if (studentName.isBlank()) studentName = "Student"
-
-                val test = _state.value.test
-                val subject = test.subject.ifBlank { "General" }
-                val extension = getFileExtension(uri, contentResolver)
-                val mimeType = contentResolver.getType(uri) ?: "application/octet-stream"
-                val fileName = "${test.id}_q${questionIndex}_${System.currentTimeMillis()}.$extension"
-                
-                val inputStream = contentResolver.openInputStream(uri) ?: throw Exception("Could not open file stream")
-                val bytes = inputStream.use { it.readBytes() }
-                
-                val downloadUrl = repository.uploadAnswerSheet(
-                    bytes = bytes,
-                    fileName = fileName,
-                    mimeType = mimeType,
-                    studentName = studentName,
-                    subject = subject
-                )
-                
-                _state.update { state ->
-                    val newSheets = state.uploadedAnswerSheets.toMutableMap()
-                    newSheets[questionIndex] = downloadUrl
-                    state.copy(uploadedAnswerSheets = newSheets)
-                }
-                saveBackupState(getApplication())
-            } catch (e: Exception) {
-                _state.update { it.copy(uploadError = "Upload failed: ${e.message}") }
-            } finally {
-                _state.update { state ->
-                    val newLoading = state.uploadingQuestions.toMutableSet()
-                    newLoading.remove(questionIndex)
-                    state.copy(uploadingQuestions = newLoading)
-                }
-            }
-        }
-    }
-
-    private fun getFileExtension(uri: Uri, contentResolver: ContentResolver): String {
-        val mime = MimeTypeMap.getSingleton()
-        return mime.getExtensionFromMimeType(contentResolver.getType(uri)) ?: "jpg"
     }
 
     fun goToQuestion(index: Int) {
@@ -215,6 +252,7 @@ class QuizViewModel(application: android.app.Application) : androidx.lifecycle.A
         var correctCount = 0
         var wrongCount = 0
         var unansweredCount = 0
+        val wrongQuestions = mutableListOf<Pair<Question, Int>>() // Pair of Question and selected wrong option
 
         questions.forEachIndexed { index, question ->
             if (question.type == "subjective") {
@@ -232,6 +270,7 @@ class QuizViewModel(application: android.app.Application) : androidx.lifecycle.A
                 } else {
                     wrongCount++
                     score -= question.negativeMarks
+                    wrongQuestions.add(Pair(question, selected))
                 }
             }
         }
@@ -243,6 +282,8 @@ class QuizViewModel(application: android.app.Application) : androidx.lifecycle.A
         val timeSpentMap = currentState.questionTimeSpent.mapKeys { entry ->
             questions.getOrNull(entry.key)?.id ?: entry.key.toString()
         }
+
+        val wrongQuestionIds = wrongQuestions.map { it.first.id.ifBlank { "q_${it.first.order}" } }
 
         val result = TestResult(
             testId = currentState.test.id,
@@ -258,17 +299,62 @@ class QuizViewModel(application: android.app.Application) : androidx.lifecycle.A
             subjectiveAnswers = subjectiveAnswersMap,
             answerSheets = uploadedAnswerSheetsMap,
             questionTimeSpent = timeSpentMap,
-            flaggedQuestions = currentState.flaggedQuestions.toList()
+            flaggedQuestions = currentState.flaggedQuestions.toList(),
+            cheated = currentState.outOfAppCount >= 3,
+            autoSubmitted = currentState.isAutoSubmitted,
+            isRevision = currentState.isRevisionMode,
+            wrongQuestionIds = wrongQuestionIds
         )
 
         _state.update { it.copy(isSubmitted = true, result = result) }
         clearBackupState(getApplication(), currentState.test.id)
+
+        val user = Firebase.auth.currentUser
+        val uid = user?.uid ?: ""
 
         viewModelScope.launch {
             try {
                 repository.submitTestResult(result)
             } catch (_: Exception) {
                 // Result saved locally in state even if upload fails
+            }
+
+            // Automatic Mistake Bank: create flashcards for incorrectly answered questions
+            if (uid.isNotBlank() && wrongQuestions.isNotEmpty()) {
+                val letters = listOf("A", "B", "C", "D", "E", "F")
+                wrongQuestions.forEachIndexed { idx, (question, selectedOpt) ->
+                    try {
+                        val correctLetter = letters.getOrNull(question.correctAnswer) ?: "?"
+                        val correctText = question.options.getOrNull(question.correctAnswer) ?: ""
+                        val selectedLetter = letters.getOrNull(selectedOpt) ?: "?"
+                        val selectedText = question.options.getOrNull(selectedOpt) ?: ""
+
+                        val backContent = buildString {
+                            append("✓ Correct Answer: ($correctLetter) $correctText\n\n")
+                            append("❌ Your Answer in Test: ($selectedLetter) $selectedText")
+                        }
+
+                        val explanationContent = question.modelAnswer.ifBlank { "" }
+                        val qId = question.id.ifBlank { "q_$idx" }
+                        val cardId = "mistake_${currentState.test.id}_$qId"
+
+                        val card = Flashcard(
+                            id = cardId,
+                            front = question.text,
+                            back = backContent,
+                            explanation = explanationContent,
+                            subject = currentState.test.subject.ifBlank { "General" },
+                            testId = currentState.test.id,
+                            questionId = qId,
+                            createdBy = "mistake_bank",
+                            batchId = currentState.test.batchIds.firstOrNull() ?: ""
+                        )
+
+                        repository.addMistakeFlashcard(uid, card)
+                    } catch (_: Exception) {
+                        // continue processing next mistake
+                    }
+                }
             }
         }
     }
@@ -279,47 +365,6 @@ class QuizViewModel(application: android.app.Application) : androidx.lifecycle.A
         _state.update { state ->
             val newCount = state.outOfAppCount + 1
             state.copy(outOfAppCount = newCount)
-        }
-        
-        if (_state.value.outOfAppCount >= 2) {
-            cancelTestDueToCheating()
-        }
-    }
-
-    private fun cancelTestDueToCheating() {
-        timerJob?.cancel()
-        val currentState = _state.value
-        val questions = currentState.questions
-        val timeSpentMap = currentState.questionTimeSpent.mapKeys { entry ->
-            questions.getOrNull(entry.key)?.id ?: entry.key.toString()
-        }
-        val totalMarks = questions.sumOf { it.marks }
-        
-        val result = TestResult(
-            testId = currentState.test.id,
-            testTitle = currentState.test.title,
-            subject = currentState.test.subject,
-            score = 0.0,
-            totalMarks = totalMarks,
-            correctCount = 0,
-            wrongCount = 0,
-            unansweredCount = questions.size,
-            totalQuestions = questions.size,
-            answers = emptyMap(),
-            subjectiveAnswers = emptyMap(),
-            answerSheets = emptyMap(),
-            questionTimeSpent = timeSpentMap,
-            flaggedQuestions = currentState.flaggedQuestions.toList(),
-            cheated = true
-        )
-        
-        _state.update { it.copy(isSubmitted = true, result = result) }
-        clearBackupState(getApplication(), currentState.test.id)
-        
-        viewModelScope.launch {
-            try {
-                repository.submitTestResult(result)
-            } catch (_: Exception) {}
         }
     }
 

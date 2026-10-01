@@ -293,6 +293,7 @@ tr:hover {
 }
 .badge-success { background: rgba(16, 185, 129, 0.1); color: var(--success-color); }
 .badge-warning { background: rgba(245, 130, 32, 0.1); color: var(--secondary-color); }
+.badge-timeout { background: rgba(245, 130, 32, 0.15); color: #d97706; border: 1px solid rgba(245, 130, 32, 0.3); }
 
 /* Modals */
 .modal-overlay {

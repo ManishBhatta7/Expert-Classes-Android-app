@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>KB Exporter</title>
+  <link rel="stylesheet" href="popup.css">
+  <script src="libs/jspdf.umd.min.js"></script>
+  <script src="libs/docx.umd.js"></script>
+  <script src="document-generator.js"></script>
+</head>
+<body>
+  <div class="popup-container">
+    <!-- Header -->
+    <header class="header">
+      <div class="header-left">
+        <div class="logo">KB</div>
+        <div>
+          <h1>Paper Collector</h1>
+          <p class="subtitle">Scrape one by one & compile to DOCX</p>
+        </div>
+      </div>
+      <button id="btn-open-studio-header" class="btn-icon" title="Open Full Paper Studio">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/>
+          <polyline points="15 3 21 3 21 9"/>
+          <line x1="10" y1="14" x2="21" y2="3"/>
+        </svg>
+      </button>
+    </header>
+
+    <!-- PDF Detected Card -->
+    <div id="pdf-detected-section" class="section" style="display: none;">
+      <div class="basket-summary-card" style="background: rgba(14, 165, 233, 0.15); border: 1px solid rgba(56, 189, 248, 0.4);">
+        <div class="summary-left">
+          <span class="summary-icon">📄</span>
+          <div>
+            <div class="summary-count" style="color: #38bdf8; font-size: 13px;">PDF Paper Detected</div>
+            <div id="pdf-tab-name" class="summary-subtitle" style="color: #94a3b8; max-width: 150px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">Question Paper PDF</div>
+          </div>
+        </div>
+        <button id="btn-extract-pdf-popup" class="btn btn-accent" style="padding: 6px 10px; font-size: 11px;">Extract in Studio</button>
+      </div>
+    </div>
+
+    <!-- Status & Basket Summary -->
+    <div id="status-section" class="section">
+      <div class="basket-summary-card">
+        <div class="summary-left">
+          <span class="summary-icon">📥</span>
+          <div>
+            <div id="basket-title" class="summary-count">0 Questions in Basket</div>
+            <div id="basket-meta" class="summary-subtitle">KnowledgeBoat • LearnCBSE • EduRev • SolutionGyan • Notopedia • SelfStudys • Scribd • SuperTutor • Embibe • Miro • ICSE • PYQ Group</div>
+          </div>
+        </div>
+        <button id="btn-clear-basket-top" class="btn-text-danger" title="Clear all questions">Clear</button>
+      </div>
+    </div>
+
+    <!-- Compile to DOCX (Main Action) -->
+    <div class="section">
+      <button id="btn-compile-docx" class="btn btn-accent btn-large full-width-btn" title="Compile all collected questions into universal Word DOCX">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+          <polyline points="14 2 14 8 20 8"/>
+          <line x1="16" y1="13" x2="8" y2="13"/>
+          <line x1="16" y1="17" x2="8" y2="17"/>
+        </svg>
+        Compile Basket into DOCX
+      </button>
+    </div>
+
+    <!-- On-Screen Actions -->
+    <div id="actions-section" class="section">
+      <div class="section-label">Screen Capture Controls</div>
+      <div class="export-buttons-grid">
+        <button id="btn-add-current" class="btn btn-secondary" title="Capture the question currently visible on screen">
+          + Add Current Q
+        </button>
+        <button id="btn-add-all-page" class="btn btn-secondary" title="Add all questions on this page">
+          + Add Page (All)
+        </button>
+      </div>
+
+      <div style="margin-top: 8px;">
+        <button id="btn-extract-notes" class="btn btn-secondary full-width-btn" style="border-color: #059669; color: #059669; font-weight: 500;" title="Extract study notes, key points, summaries, and formulas from this page">
+          📖 Extract Study Notes & Theory
+        </button>
+      </div>
+
+      <div style="margin-top: 10px;">
+        <button id="btn-open-preview" class="btn btn-outline full-width-btn">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <rect x="2" y="3" width="20" height="14" rx="2" ry="2"/>
+            <line x1="8" y1="21" x2="16" y2="21"/>
+            <line x1="12" y1="17" x2="12" y2="21"/>
+          </svg>
+          Open Studio & Print / PDF
+        </button>
+      </div>
+    </div>
+
+    <!-- Basket Questions List -->
+    <div id="results-section" class="section">
+      <div class="results-header">
+        <h2 id="results-count">Collected Questions</h2>
+      </div>
+      <div id="questions-list" class="questions-list">
+        <!-- Populated dynamically -->
+      </div>
+    </div>
+  </div>
+
+  <script src="popup.js"></script>
+</body>
+</html>

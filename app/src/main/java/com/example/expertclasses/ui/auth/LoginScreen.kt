@@ -17,6 +17,8 @@ import androidx.compose.material.icons.filled.Lock
 import androidx.compose.material.icons.filled.Person
 import androidx.compose.material.icons.filled.Phone
 import androidx.compose.material.icons.filled.Visibility
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.material.icons.filled.Build
 import androidx.compose.material.icons.filled.VisibilityOff
 import androidx.compose.material3.*
 import androidx.compose.material3.TabRowDefaults.tabIndicatorOffset
@@ -52,6 +54,7 @@ fun LoginScreen(
     onSendOtpClick: (android.app.Activity) -> Unit,
     onVerifyOtpClick: () -> Unit,
     onForgotPasswordClick: () -> Unit,
+    onSkipLogin: () -> Unit = {},
 ) {
     var passwordVisible by remember { mutableStateOf(false) }
     var animationVisible by remember { mutableStateOf(false) }
@@ -456,6 +459,32 @@ fun LoginScreen(
                 color = White.copy(alpha = 0.5f),
                 textAlign = TextAlign.Center,
             )
+
+            if (com.example.expertclasses.BuildConfig.DEBUG) {
+                Spacer(modifier = Modifier.height(16.dp))
+                OutlinedButton(
+                    onClick = onSkipLogin,
+                    modifier = Modifier.fillMaxWidth(0.85f),
+                    colors = ButtonDefaults.outlinedButtonColors(
+                        contentColor = White
+                    ),
+                    border = BorderStroke(1.dp, VibrantOrange),
+                    shape = RoundedCornerShape(12.dp)
+                ) {
+                    Icon(
+                        imageVector = Icons.Filled.Build,
+                        contentDescription = null,
+                        modifier = Modifier.size(18.dp),
+                        tint = VibrantOrange
+                    )
+                    Spacer(modifier = Modifier.width(8.dp))
+                    Text(
+                        text = "⚡ Skip Login (Dev Mode)",
+                        fontWeight = FontWeight.SemiBold,
+                        color = White
+                    )
+                }
+            }
 
             Spacer(modifier = Modifier.height(16.dp))
         }
